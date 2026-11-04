@@ -85,8 +85,8 @@ def main():
             "cost_per_correct_cache_$": g.cost_cache.sum() / k if k else np.nan,
             "cost_per_correct_nocache_$": g.cost_nocache.sum() / k if k else np.nan})
     summary = pd.DataFrame(rows)
-    summary["rank_cache"] = summary["cost_per_correct_cache_$"].rank().astype(int)
-    summary["rank_nocache"] = summary["cost_per_correct_nocache_$"].rank().astype(int)
+    summary["rank_cache"] = summary["cost_per_correct_cache_$"].rank().astype("Int64")
+    summary["rank_nocache"] = summary["cost_per_correct_nocache_$"].rank().astype("Int64")
     summary.to_csv(res / "summary.csv", index=False)
 
     per_type = unit.groupby(["strategy", "question_type"]).agg(
