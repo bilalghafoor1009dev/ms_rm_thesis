@@ -1,6 +1,12 @@
 """Token counting. Uses the DeepSeek tokenizer if it can be loaded, else a ~4 chars/token estimate."""
+import os
 import threading
 import warnings
+
+# We only need the tokenizer, not PyTorch. Hide transformers' info notices
+# ("PyTorch was not found", "tokenizer_class ...") so they don't clutter the output.
+# Real errors are still shown. Set TRANSFORMERS_VERBOSITY=info to see the notices again.
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
 
 
 class TokenCounter:
