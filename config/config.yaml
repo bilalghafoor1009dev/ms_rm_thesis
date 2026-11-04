@@ -1,0 +1,37 @@
+# ---- Model and prices (CHECK BOTH on api-docs.deepseek.com the day you run) ----
+model: deepseek-chat            # exact model name from DeepSeek's docs
+base_url: https://api.deepseek.com
+prices_per_million:              # US$ per 1M tokens
+  hit: 0.0028
+  miss: 0.14
+  output: 0.28
+
+tokenizer: deepseek-ai/DeepSeek-V3   # HF tokenizer used for window/summary limits
+data_file: data/longmemeval_s_cleaned.json
+sample_file: data/sample_ids.json
+
+seed: 2026
+sample:
+  per_type: 20        # 6 question types x 20 = 120
+  pilot_size: 10
+
+runs: 3
+workers: 6            # parallel (question, strategy, run) units; each unit runs its calls back to back
+temperature: 0
+
+max_tokens:
+  continuation: 100
+  answer: 200
+  summary: 1500
+
+strategies:
+  full_history: {}
+  rolling_window: {window_tokens: 8000}
+  running_summary: {max_summary_tokens: 1500}
+  bm25: {top_k: 10}
+
+# ---- Simulator only (free dry runs) ----
+sim:
+  cache_block_tokens: 64      # cache hits counted in whole blocks
+  output_tokens: {continuation: 100, answer: 30, summary: 1000}
+  latency_s: 0.0

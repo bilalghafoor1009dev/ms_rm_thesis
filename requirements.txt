@@ -1,0 +1,14 @@
+openai>=1.40
+tenacity>=8.2
+python-dotenv>=1.0
+pyyaml>=6.0
+rank_bm25>=0.2.2
+transformers>=4.44
+huggingface_hub>=0.24
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+statsmodels>=0.14
+matplotlib>=3.8
+tqdm>=4.66
+tabulate

@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+data/*.json
+experiments/
+!data/sample_ids.json
