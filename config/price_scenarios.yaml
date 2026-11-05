@@ -1,0 +1,26 @@
+# Price assumptions for scripts/cost_sensitivity.py. US$ per 1M tokens.
+#
+# EVERY PRESET IS AN INPUT ASSUMPTION, NOT A VERIFIED PRICE. Check the provider's pricing
+# page on the day of any paid run and before quoting a dollar figure in the thesis.
+# Rankings depend only on r_hit = hit/miss and r_out = output/miss, so the ratio grid below
+# is the price-agnostic result; presets only translate it into dollars.
+
+presets:
+  config_yaml: from_config            # prices_per_million in the --config file (r_hit = 0.02)
+  ref_hit_10pct_unverified:           # recollection of DeepSeek's late-2025 list price - VERIFY
+    {hit: 0.028, miss: 0.28, output: 0.42}
+  ref_v3_early2025_unverified:        # recollection of DeepSeek-V3 early-2025 list price - VERIFY
+    {hit: 0.07, miss: 0.27, output: 1.10}
+  illustrative_hit_50pct:             # a 50% cached-input discount, illustrative only
+    {hit: 0.50, miss: 1.00, output: 4.00}
+  no_cache_discount:                  # cached tokens billed like uncached ones
+    {hit: 0.28, miss: 0.28, output: 0.42}
+
+grid:
+  r_hit: [0.0, 0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 1.0]
+  r_out: [1.0, 1.5, 2.0, 3.0, 4.0]
+
+# Best-effort cache failure curve: expected hit = (1 - p) * matched tokens (baseline matching)
+p_lookup_fail: [0.0, 0.05, 0.10, 0.25, 0.50]
+
+reference_strategy: full_history

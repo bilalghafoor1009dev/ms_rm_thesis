@@ -1,0 +1,72 @@
+# Cache-simulator scenarios (scripts/simulate_scenarios.py). ALL OUTPUTS ARE SIMULATED.
+#
+# "Optimistic" / "conservative" refer to how favourable the assumption is to CACHING
+# (optimistic = more cache hits = lower cost for cache-friendly strategies).
+# All scenarios are evaluated on the identical prompt stream; output-token counts are the
+# original simulator's fixed values (config.yaml -> sim.output_tokens) in every scenario,
+# so differences between scenarios come only from cache assumptions.
+#
+# Fields: see src/cor/cachesim.py (match, block_tokens, lookback, build_lag, p_lookup_fail, scope)
+
+primary: baseline          # scenario whose hits are returned to run_unit
+
+defaults:
+  block_tokens: 64         # DeepSeek documents 64-token cache units
+  scope: unit              # one cache per unit: what the run nonce is meant to enforce
+
+scenarios:
+  optimistic:
+    match: token_prefix
+    lookback: null         # any earlier prompt of the unit can be reused
+    build_lag: 0
+    p_lookup_fail: 0.0
+    description: Any shared token prefix with ANY earlier prompt of the unit is reused; cache never fails.
+
+  baseline:
+    match: token_prefix
+    lookback: 4            # identical to the original SimClient (prev[-4:])
+    build_lag: 0
+    p_lookup_fail: 0.0
+    description: Original simulator's assumptions, but with exact chat-template token ids.
+
+  conservative:
+    match: token_prefix
+    lookback: 4
+    build_lag: 1           # the immediately preceding prompt is not cached yet
+    p_lookup_fail: 0.10    # PLACEHOLDER best-effort failure rate - calibrate on the paid pilot
+    description: Previous prompt not yet cached (construction delay) and 10% of lookups miss entirely.
+
+  # ---- assumption tests: not plausible "scenarios", but falsification checks -------------
+  test_build_lag_only:
+    role: assumption_test
+    match: token_prefix
+    lookback: 4
+    build_lag: 1
+    p_lookup_fail: 0.0
+    description: Construction delay only (isolates this component of the conservative scenario).
+
+  test_message_boundary:
+    role: assumption_test
+    match: message_boundary
+    lookback: 4
+    description: Reuse only whole messages. Tests dependence on intra-message prefix caching.
+
+  test_request_prefix:
+    role: assumption_test
+    match: request_prefix
+    lookback: 4
+    description: Reuse only if an entire earlier request is a prefix. Tests dependence on partial-prefix reuse.
+
+  test_block_256:
+    role: assumption_test
+    match: token_prefix
+    lookback: 4
+    block_tokens: 256
+    description: Coarser cache granularity (256-token blocks).
+
+  test_global_scope:
+    role: assumption_test
+    match: token_prefix
+    lookback: 4
+    scope: global
+    description: One cache shared by all units in a worker. Must equal baseline if the run nonce isolates units.

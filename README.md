@@ -13,6 +13,10 @@ prompt-cache billing, using **cost per correct answer** as the primary metric.
 > **Headline (simulated, free dry run):** full history sends ~8× more input tokens than any other
 > strategy, yet with prefix caching it is the *cheapest* per question — and without caching it is
 > the most expensive. Token savings and dollar savings point in opposite directions.
+>
+> **Caveat (offline validation):** this ranking depends on partial-prefix caching and on the
+> hit/miss price ratio; it reverses under the conservative cache scenario and at a 1:10 price ratio.
+> See [Offline validation](#offline-validation-no-api-budget) and `reports/offline_readiness.md`.
 
 ---
 
@@ -22,6 +26,7 @@ prompt-cache billing, using **cost per correct answer** as the primary metric.
 - [The four strategies](#the-four-strategies)
 - [How the experiment works](#how-the-experiment-works)
 - [Quick start (free, ~1 minute)](#quick-start-free-1-minute)
+- [Offline validation (no API budget)](#offline-validation-no-api-budget)
 - [Full pipeline](#full-pipeline)
 - [Budget](#budget)
 - [Outputs](#outputs)
@@ -92,6 +97,30 @@ python scripts/analyze.py --out experiments/demo --fake-labels
 `--mode sim` uses a built-in simulator that reproduces DeepSeek's prefix caching locally, so the
 whole pipeline runs for free. `--fake-labels` stands in for the judge; **ignore accuracy** in
 simulator output — only cost and cache figures are meaningful.
+
+---
+
+## Offline validation (no API budget)
+
+Everything here is free and offline. It wraps the original code without changing it. Outputs are
+labelled **SIMULATED** and contain **no accuracy**. Plan, acceptance criteria and the pre-registered
+paid-pilot protocol: [`docs/offline_validation_plan.md`](docs/offline_validation_plan.md).
+Current results: [`reports/offline_readiness.md`](reports/offline_readiness.md).
+
+```bash
+pip install -r requirements-dev.txt                    # adds pytest + jinja2 (chat template)
+pytest                                                  # unit tests
+python scripts/audit_inputs.py                          # sample integrity + chronology/comparability audit
+python scripts/simulate_scenarios.py --sample main      # conservative / baseline / optimistic cache + assumption tests
+python scripts/cost_sensitivity.py --sample main        # price presets, ratio grid, break-even thresholds
+python scripts/cost_sensitivity.py --sample main --hit 0.028 --miss 0.28 --output 0.42   # your own prices
+python scripts/offline_readiness.py                     # writes reports/offline_readiness.md
+```
+
+| Scenario file | Purpose |
+| --- | --- |
+| `config/sim_scenarios.yaml` | Cache assumptions: prefix-matching mode, lookback, construction lag, best-effort failure, block size, scope |
+| `config/price_scenarios.yaml` | Price presets (all assumptions, verify before quoting) and the hit/miss and output/miss ratio grid |
 
 ---
 
@@ -275,12 +304,23 @@ src/cor/
   strategies.py        the four memory strategies
   client.py            DeepSeek client + free prefix-cache simulator
   runner.py            chronological replay of one unit, JSONL logging
+  cachesim.py          offline: scenario cache simulator, exact chat-template tokens (wraps SimClient)
+  costs.py             offline: cost formulas and break-even thresholds
+  audit.py             offline: sample-integrity and input-comparability audits
 scripts/
   prepare_data.py      step 1: data + samples
   run.py               step 2: run the experiment (resumable, parallel)
   export_for_judge.py  step 3: answers in LongMemEval judge format
   manual_check.py      step 4: 10% hand check, Cohen's kappa
   analyze.py           step 5: tables, statistics, plot
+  audit_inputs.py      offline: sample + chronology audit
+  simulate_scenarios.py  offline: cache scenarios on the real prompt stream
+  cost_sensitivity.py  offline: price sensitivity
+  offline_readiness.py offline: builds reports/offline_readiness.md
+config/sim_scenarios.yaml, config/price_scenarios.yaml   offline scenario definitions
+docs/offline_validation_plan.md   validation plan + paid-pilot protocol
+reports/               offline readiness report and SIMULATED summaries (committed)
+tests/                 unit tests (pytest)
 experiments/           run outputs (not committed by default)
 ```
 

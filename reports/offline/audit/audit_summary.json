@@ -1,0 +1,47 @@
+{
+  "finished": "2026-11-05 15:29:19",
+  "seconds": 203.6,
+  "exact_tokenizer": true,
+  "sample_file_sha256": "ea4203d2be9854ba6940ec0a9bc2ccffe6db7fe73993a4d264e6a6fa41038d78",
+  "sample_file_unchanged": true,
+  "dataset_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "sample_integrity_all_passed": true,
+  "n_questions_audited": 130,
+  "chronology": {
+    "all_dates_well_formed": true,
+    "replay_order_nondecreasing_all": true,
+    "replay_indices_contiguous_all": true,
+    "n_raw_order_unsorted": 44,
+    "n_questions_with_tied_timestamps": 21,
+    "n_questions_with_sessions_after_question_date": 15,
+    "max_days_after_question_date": 0.897,
+    "by_sample": {
+      "main": 40,
+      "pilot": 4
+    }
+  },
+  "strategy_inputs": {
+    "future_leaks": 0,
+    "current_session_missing": 0,
+    "bm25_excerpt_leaks": 0,
+    "summary_prompt_violations": 0,
+    "same_session_order_all": true,
+    "continuation_calls_equal_n_sessions": true,
+    "one_answer_call_each": true,
+    "identical_call_schedule_all": true,
+    "identical_question_and_date_all": true,
+    "summary_calls_only_running_summary_all": true,
+    "answer_context_sessions_visible_mean": {
+      "bm25": 5.39,
+      "full_history": 47.7,
+      "rolling_window": 4.12,
+      "running_summary": 0.0
+    }
+  },
+  "rolling_window": {
+    "configured_window_tokens": 8000,
+    "max_rendered_tokens": 8094,
+    "mean_of_per_question_max": 8049.4,
+    "n_questions_over_budget": 130
+  }
+}

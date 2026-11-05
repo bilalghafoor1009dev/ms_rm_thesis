@@ -1,0 +1,196 @@
+label,scenario,kind,alt,r_out,preset,value,meaning
+SIMULATED,baseline,r_hit_star,bm25,1.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,bm25,1.5,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,bm25,2.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,bm25,3.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,bm25,4.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,rolling_window,1.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,rolling_window,1.5,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,rolling_window,2.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,rolling_window,3.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,rolling_window,4.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,running_summary,1.0,,0.10121060269646764,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,running_summary,1.5,,0.11060611522187798,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,running_summary,2.0,,0.12000162774728829,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,running_summary,3.0,,0.13879265279810893,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,baseline,r_hit_star,running_summary,4.0,,0.15758367784892954,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,baseline,ref_hit_rate_star,bm25,2.0,config_yaml,0.896849176528257,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,baseline,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9761205571208366,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,baseline,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1849015557565432,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,baseline,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7529800869281171,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,baseline,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,conservative,r_hit_star,bm25,1.0,,-0.06285496004026865,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,bm25,1.5,,-0.06285496004026865,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,bm25,2.0,,-0.06285496004026865,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,bm25,3.0,,-0.06285496004026865,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,bm25,4.0,,-0.06285496004026865,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,rolling_window,1.0,,-0.04181563949432344,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,rolling_window,1.5,,-0.04181563949432344,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,rolling_window,2.0,,-0.04181563949432344,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,rolling_window,3.0,,-0.04181563949432344,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,rolling_window,4.0,,-0.04181563949432344,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,running_summary,1.0,,-0.04290330628847071,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,running_summary,1.5,,-0.03200129619976464,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,running_summary,2.0,,-0.021099286111058567,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,running_summary,3.0,,0.0007047340663535725,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,conservative,r_hit_star,running_summary,4.0,,0.02250875424376571,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,conservative,ref_hit_rate_star,bm25,2.0,config_yaml,0.8954032428777969,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.8259)
+SIMULATED,conservative,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9746746234703765,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.8259)
+SIMULATED,conservative,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1834556221060832,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.8259)
+SIMULATED,conservative,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7515341532776572,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.8259)
+SIMULATED,conservative,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.8259)
+SIMULATED,legacy_original_simclient,r_hit_star,bm25,1.0,,0.08322656329214298,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,bm25,1.5,,0.08322656329214298,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,bm25,2.0,,0.08322656329214298,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,bm25,3.0,,0.08322656329214298,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,bm25,4.0,,0.08322656329214298,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,rolling_window,1.0,,0.0944517307235101,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,rolling_window,1.5,,0.0944517307235101,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,rolling_window,2.0,,0.0944517307235101,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,rolling_window,3.0,,0.0944517307235101,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,rolling_window,4.0,,0.0944517307235101,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,running_summary,1.0,,0.10141610982099912,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,running_summary,1.5,,0.11081045611349309,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,running_summary,2.0,,0.12020480240598705,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,running_summary,3.0,,0.13899349499097496,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,r_hit_star,running_summary,4.0,,0.1577821875759629,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,legacy_original_simclient,ref_hit_rate_star,bm25,2.0,config_yaml,0.8968385659462729,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,legacy_original_simclient,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9761026562949209,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,legacy_original_simclient,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1848644542506717,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,legacy_original_simclient,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7528907417116684,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,legacy_original_simclient,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,optimistic,r_hit_star,bm25,1.0,,0.07889447904803201,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,bm25,1.5,,0.07889447904803201,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,bm25,2.0,,0.07889447904803201,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,bm25,3.0,,0.07889447904803201,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,bm25,4.0,,0.07889447904803201,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,rolling_window,1.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,rolling_window,1.5,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,rolling_window,2.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,rolling_window,3.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,rolling_window,4.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,running_summary,1.0,,0.10121060269646764,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,running_summary,1.5,,0.11060611522187798,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,running_summary,2.0,,0.12000162774728829,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,running_summary,3.0,,0.13879265279810893,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,optimistic,r_hit_star,running_summary,4.0,,0.15758367784892954,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,optimistic,ref_hit_rate_star,bm25,2.0,config_yaml,0.9012856201935355,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,optimistic,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9805570007861152,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,optimistic,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1893379994218218,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,optimistic,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7574165305933958,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,optimistic,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_block_256,r_hit_star,bm25,1.0,,0.08230800522833975,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,bm25,1.5,,0.08230800522833975,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,bm25,2.0,,0.08230800522833975,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,bm25,3.0,,0.08230800522833975,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,bm25,4.0,,0.08230800522833975,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,rolling_window,1.0,,0.0930988152427601,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,rolling_window,1.5,,0.0930988152427601,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,rolling_window,2.0,,0.0930988152427601,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,rolling_window,3.0,,0.0930988152427601,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,rolling_window,4.0,,0.0930988152427601,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,running_summary,1.0,,0.09959447708311743,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,running_summary,1.5,,0.10900688380920304,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,running_summary,2.0,,0.11841929053528863,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,running_summary,3.0,,0.13724410398745984,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_block_256,r_hit_star,running_summary,4.0,,0.15606891743963106,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_block_256,ref_hit_rate_star,bm25,2.0,config_yaml,0.8960362415996472,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9566)
+SIMULATED,test_block_256,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9753076221922269,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9566)
+SIMULATED,test_block_256,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1840886208279338,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9566)
+SIMULATED,test_block_256,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7521671519995075,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9566)
+SIMULATED,test_block_256,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9566)
+SIMULATED,test_build_lag_only,r_hit_star,bm25,1.0,,0.04343053596375819,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,bm25,1.5,,0.04343053596375819,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,bm25,2.0,,0.04343053596375819,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,bm25,3.0,,0.04343053596375819,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,bm25,4.0,,0.04343053596375819,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,rolling_window,1.0,,0.06236592445510886,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,rolling_window,1.5,,0.06236592445510886,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,rolling_window,2.0,,0.06236592445510886,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,rolling_window,3.0,,0.06236592445510886,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,rolling_window,4.0,,0.06236592445510886,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,running_summary,1.0,,0.061387024340376344,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,running_summary,1.5,,0.07119883342021181,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,running_summary,2.0,,0.08101064250004728,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,running_summary,3.0,,0.1006342606597182,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,r_hit_star,running_summary,4.0,,0.12025787881938912,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_build_lag_only,ref_hit_rate_star,bm25,2.0,config_yaml,0.8958032663457164,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9176)
+SIMULATED,test_build_lag_only,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9750746469382962,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9176)
+SIMULATED,test_build_lag_only,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1838556455740028,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9176)
+SIMULATED,test_build_lag_only,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7519341767455767,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9176)
+SIMULATED,test_build_lag_only,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9176)
+SIMULATED,test_global_scope,r_hit_star,bm25,1.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,bm25,1.5,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,bm25,2.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,bm25,3.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,bm25,4.0,,0.08318127499233005,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,rolling_window,1.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,rolling_window,1.5,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,rolling_window,2.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,rolling_window,3.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,rolling_window,4.0,,0.09434525520362463,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,running_summary,1.0,,0.10121060269646764,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,running_summary,1.5,,0.11060611522187798,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,running_summary,2.0,,0.12000162774728829,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,running_summary,3.0,,0.13879265279810893,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_global_scope,r_hit_star,running_summary,4.0,,0.15758367784892954,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_global_scope,ref_hit_rate_star,bm25,2.0,config_yaml,0.896849176528257,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_global_scope,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9761205571208366,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_global_scope,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1849015557565432,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_global_scope,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7529800869281171,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_global_scope,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.9583)
+SIMULATED,test_message_boundary,r_hit_star,bm25,1.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,bm25,1.5,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,bm25,2.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,bm25,3.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,bm25,4.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,rolling_window,1.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,rolling_window,1.5,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,rolling_window,2.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,rolling_window,3.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,rolling_window,4.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,running_summary,1.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,running_summary,1.5,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,running_summary,2.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,running_summary,3.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,r_hit_star,running_summary,4.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_message_boundary,ref_hit_rate_star,bm25,2.0,config_yaml,0.8918030316665211,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_message_boundary,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9710744122591008,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_message_boundary,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1798554108948076,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_message_boundary,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7479339420663813,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_message_boundary,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_request_prefix,r_hit_star,bm25,1.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,bm25,1.5,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,bm25,2.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,bm25,3.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,bm25,4.0,,,full_history cheaper per question than bm25 iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,rolling_window,1.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,rolling_window,1.5,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,rolling_window,2.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,rolling_window,3.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,rolling_window,4.0,,,full_history cheaper per question than rolling_window iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,running_summary,1.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,running_summary,1.5,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,running_summary,2.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,running_summary,3.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,r_hit_star,running_summary,4.0,,,full_history cheaper per question than running_summary iff hit/miss price ratio < value
+SIMULATED,test_request_prefix,ref_hit_rate_star,bm25,2.0,config_yaml,0.8918030316665211,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_request_prefix,ref_hit_rate_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,0.9710744122591008,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_request_prefix,ref_hit_rate_star,bm25,4.074074074074074,ref_v3_early2025_unverified,1.1798554108948076,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_request_prefix,ref_hit_rate_star,bm25,4.0,illustrative_hit_50pct,1.7479339420663813,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,test_request_prefix,ref_hit_rate_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than the cheapest alternative iff its cache hit rate > value (simulated: 0.0000)
+SIMULATED,baseline,p_fail_star,bm25,2.0,config_yaml,0.06447068876768376,full_history cheaper than bm25 iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,rolling_window,2.0,config_yaml,0.0758625053098211,full_history cheaper than rolling_window iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,running_summary,2.0,config_yaml,0.10204247729315134,full_history cheaper than running_summary iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,bm25,1.4999999999999998,ref_hit_10pct_unverified,-0.018687472230744333,full_history cheaper than bm25 iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,rolling_window,1.4999999999999998,ref_hit_10pct_unverified,-0.006283049773750363,full_history cheaper than rolling_window iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,running_summary,1.4999999999999998,ref_hit_10pct_unverified,0.011784572468753312,full_history cheaper than running_summary iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,bm25,4.074074074074074,ref_v3_early2025_unverified,-0.2377052787603544,full_history cheaper than bm25 iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,rolling_window,4.074074074074074,ref_v3_early2025_unverified,-0.22263390547510672,full_history cheaper than rolling_window iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,running_summary,4.074074074074074,ref_v3_early2025_unverified,-0.135382932398863,full_history cheaper than running_summary iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,bm25,4.0,illustrative_hit_50pct,-0.8336374500153397,full_history cheaper than bm25 iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,rolling_window,4.0,illustrative_hit_50pct,-0.8113094895927506,full_history cheaper than rolling_window iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,running_summary,4.0,illustrative_hit_50pct,-0.6848326443021407,full_history cheaper than running_summary iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,bm25,1.4999999999999998,no_cache_discount,,full_history cheaper than bm25 iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,rolling_window,1.4999999999999998,no_cache_discount,,full_history cheaper than rolling_window iff best-effort lookup failure rate < value
+SIMULATED,baseline,p_fail_star,running_summary,1.4999999999999998,no_cache_discount,,full_history cheaper than running_summary iff best-effort lookup failure rate < value
