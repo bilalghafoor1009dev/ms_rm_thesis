@@ -1,8 +1,8 @@
 {
   "label": "SIMULATED",
   "note": "Simulated cache billing; no API calls; no accuracy measured.",
-  "finished": "2026-11-05 15:48:03",
-  "seconds": 1069.0,
+  "finished": "2026-11-05 19:05:16",
+  "seconds": 1358.3,
   "sample": "main",
   "n_questions": 120,
   "runs": 1,
@@ -12,8 +12,8 @@
     "running_summary",
     "bm25"
   ],
-  "git_commit": "11e7adf5e6e3099b0354e7bfa3bd3af9e41026e2",
-  "git_dirty": true,
+  "git_commit": "c64eccd5ef78aaaab2b26440d3e6807a35e73226",
+  "git_dirty": false,
   "python": "3.13.2",
   "tokenizer": "deepseek-ai/DeepSeek-V3",
   "prices_per_million": {

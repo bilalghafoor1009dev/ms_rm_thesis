@@ -30,7 +30,7 @@
 | bm25            |       0.0883 |     0.091  |         0.092  |                      0.091  |
 | full_history    |       0.1038 |     0.1038 |         0.1921 |                      0.1038 |
 | rolling_window  |       0.1001 |     0.1001 |         0.1056 |                      0.1002 |
-| running_summary |       0.11   |     0.11   |         0.11   |                      0.1101 |
+| running_summary |       0.1099 |     0.11   |         0.11   |                      0.1101 |
 
 **ref_v3_early2025_unverified**
 
@@ -47,7 +47,7 @@
 |:----------------|-------------:|-----------:|---------------:|----------------------------:|
 | bm25            |       0.3369 |     0.3423 |         0.3443 |                      0.3424 |
 | full_history    |       1.4073 |     1.4073 |         1.5825 |                      1.4074 |
-| rolling_window  |       0.3798 |     0.3798 |         0.3907 |                      0.38   |
+| rolling_window  |       0.3798 |     0.3798 |         0.3907 |                      0.3801 |
 | running_summary |       0.5242 |     0.5242 |         0.5242 |                      0.5247 |
 
 **no_cache_discount**
@@ -81,7 +81,7 @@ full_history is cheaper per question than the alternative iff r_hit < r_hit*. 'n
 
 | scenario                  | bm25              | rolling_window    | running_summary   |
 |:--------------------------|:------------------|:------------------|:------------------|
-| optimistic                | 0.0781            | 0.0948            | 0.1086            |
+| optimistic                | 0.0781            | 0.0948            | 0.1085            |
 | baseline                  | 0.0820            | 0.0948            | 0.1086            |
 | conservative              | never (-0.062)    | never (-0.040)    | never (-0.033)    |
 | test_build_lag_only       | 0.0439            | 0.0640            | 0.0706            |
@@ -105,7 +105,7 @@ full_history is cheaper iff its hit rate exceeds this value. 'unreachable' = wou
 | test_request_prefix       |        0.8943 | unreachable (1.753)      | n/a (no crossing)   |                     0.9738 | unreachable (1.183)           |
 | test_block_256            |        0.8985 | unreachable (1.757)      | n/a (no crossing)   |                     0.978  | unreachable (1.187)           |
 | test_global_scope         |        0.8993 | unreachable (1.758)      | n/a (no crossing)   |                     0.9788 | unreachable (1.188)           |
-| legacy_original_simclient |        0.8994 | unreachable (1.758)      | n/a (no crossing)   |                     0.9789 | unreachable (1.188)           |
+| legacy_original_simclient |        0.8993 | unreachable (1.758)      | n/a (no crossing)   |                     0.9788 | unreachable (1.188)           |
 
 ## Break-even best-effort lookup failure rate p* (baseline matching)
 
