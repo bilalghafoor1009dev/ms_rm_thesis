@@ -211,7 +211,7 @@ def main():
 
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True).strip())
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--", ".", ":(exclude)reports"], cwd=root, text=True).strip())
     except Exception:  # noqa: BLE001
         commit, dirty = None, None
     meta = {"label": SIM_LABEL, "note": "Simulated cache billing; no API calls; no accuracy measured.",
