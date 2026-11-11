@@ -42,7 +42,11 @@ def question_messages(nonce, context, question_date, question):
                                          "Answer concisely, based on the conversation history above.")}]
 
 
-def summary_messages(nonce, summary, session_text):
+def summary_messages(nonce, summary, session_text, plural=False):
+    """plural=True is used by periodic summarisation, which folds several sessions in at once."""
+    label, instr = "New session", SUMMARY_INSTR
+    if plural:
+        label, instr = "New sessions", SUMMARY_INSTR.replace("the new session.", "the new sessions.")
     return [system_message(nonce),
             {"role": "user", "content": (f"Existing summary:\n{summary or '(empty)'}\n\n"
-                                         f"New session:\n{session_text}\n\n{SUMMARY_INSTR}")}]
+                                         f"{label}:\n{session_text}\n\n{instr}")}]

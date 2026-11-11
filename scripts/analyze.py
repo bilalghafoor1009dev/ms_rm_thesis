@@ -20,7 +20,8 @@ from statsmodels.stats.multitest import multipletests  # noqa: E402
 
 from cor.config import load_config  # noqa: E402
 
-FAKE_ACC = {"full_history": 0.80, "rolling_window": 0.45, "running_summary": 0.60, "bm25": 0.70}
+FAKE_ACC = {"full_history": 0.80, "rolling_window": 0.45, "running_summary": 0.60,
+            "periodic_summary": 0.60, "bm25": 0.70, "dense": 0.70, "hybrid": 0.72}
 
 
 def load_labels(out, answers, fake, seed):
@@ -49,6 +50,8 @@ def main():
     ap.add_argument("--config")
     ap.add_argument("--fake-labels", action="store_true")
     ap.add_argument("--bootstrap", type=int, default=10000)
+    ap.add_argument("--cost-from", help="take tokens and cost from ANOTHER run directory (e.g. a simulated "
+                                        "run) and accuracy from --out. Use with an --accuracy-only run.")
     args = ap.parse_args()
     cfg = load_config(args.config)
     out = Path(args.out)
@@ -56,6 +59,8 @@ def main():
     res.mkdir(exist_ok=True)
     p = cfg["prices_per_million"]
     tag = " [FAKE LABELS - PIPELINE TEST ONLY]" if args.fake_labels else ""
+    if args.cost_from:
+        tag += f" [ACCURACY MEASURED in {out}; COST AND CACHE FIGURES TAKEN FROM {args.cost_from}]"
 
     answers = pd.read_json(out / "answers.jsonl", lines=True).drop_duplicates(["qid", "strategy", "run"])
     calls = pd.read_json(out / "calls.jsonl", lines=True)
@@ -68,6 +73,21 @@ def main():
         hit=("hit", "sum"), miss=("miss", "sum"), out=("out", "sum"),
         cost_cache=("cost_cache", "sum"), cost_nocache=("cost_nocache", "sum"),
         latency=("latency", "sum"), n_calls=("kind", "size")).reset_index()
+    if args.cost_from:      # cost per (question, strategy) from the other run, averaged over its runs
+        cdir = Path(args.cost_from)
+        c_ans = pd.read_json(cdir / "answers.jsonl", lines=True).drop_duplicates(["qid", "strategy", "run"])
+        c = pd.read_json(cdir / "calls.jsonl", lines=True)
+        c = c[c.attempt.isin(c_ans.attempt)].copy()
+        c["cost_cache"] = (c.hit * p["hit"] + c.miss * p["miss"] + c.out * p["output"]) / 1e6
+        c["cost_nocache"] = ((c.hit + c.miss) * p["miss"] + c.out * p["output"]) / 1e6
+        cu = c.groupby(["qid", "strategy", "run"]).agg(
+            hit=("hit", "sum"), miss=("miss", "sum"), out=("out", "sum"), cost_cache=("cost_cache", "sum"),
+            cost_nocache=("cost_nocache", "sum"), latency=("latency", "sum"), n_calls=("kind", "size")).reset_index()
+        cu = cu.groupby(["qid", "strategy"]).mean(numeric_only=True).drop(columns="run").reset_index()
+        unit = answers[["qid", "strategy", "run"]].merge(cu, on=["qid", "strategy"])
+        missing = len(answers) - len(unit)
+        if missing:
+            print(f"WARNING: {missing} answered units have no cost in {cdir} and are left out")
     unit = unit.merge(answers[["qid", "strategy", "run", "question_type"]], on=["qid", "strategy", "run"])
     unit = unit.merge(load_labels(out, answers, args.fake_labels, cfg["seed"]), on=["qid", "strategy", "run"])
 

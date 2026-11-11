@@ -1,0 +1,11 @@
+sample,qid,question_type,n_sessions,all_dates_well_formed,raw_order_unsorted,n_tied_timestamps,replay_order_nondecreasing,replay_indices_contiguous,n_sessions_after_question_date,max_days_after_question_date
+pilot,6456829e_abs,multi-session,53,True,False,1,True,True,0,0.0
+pilot,gpt4_f420262d,temporal-reasoning,43,True,True,0,True,True,0,0.0
+pilot,gpt4_f420262c,temporal-reasoning,47,True,True,0,True,True,0,0.0
+pilot,bc8a6e93_abs,single-session-user,47,True,False,0,True,True,0,0.0
+pilot,6a1eabeb,knowledge-update,40,True,True,0,True,True,0,0.0
+pilot,95bcc1c8,single-session-user,46,True,False,0,True,True,0,0.0
+pilot,1f2b8d4f,multi-session,51,True,False,0,True,True,0,0.0
+pilot,70b3e69b,single-session-assistant,48,True,False,0,True,True,0,0.0
+pilot,50635ada,knowledge-update,48,True,True,0,True,True,0,0.0
+pilot,fca762bc,single-session-assistant,42,True,False,0,True,True,0,0.0

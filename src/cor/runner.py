@@ -20,7 +20,10 @@ class JsonlLogger:
             f.write(line + "\n")
 
 
-def run_unit(q, strategy_name, run, client, cfg, tc, calls_log, answers_log, mode):
+def run_unit(q, strategy_name, run, client, cfg, tc, calls_log, answers_log, mode, accuracy_only=False):
+    """accuracy_only=True skips the per-session continuation calls. Their replies are never added
+    to the history, so the summaries and the final answer prompt are exactly the same without
+    them; only the cost of carrying memory on every turn is no longer measured."""
     attempt = uuid.uuid4().hex[:8]
     nonce = make_nonce(q["question_id"], strategy_name, run, attempt)
     unit_key = f"{q['question_id']}|{strategy_name}|{run}|{attempt}"
@@ -41,7 +44,8 @@ def run_unit(q, strategy_name, run, client, cfg, tc, calls_log, answers_log, mod
 
     for i in range(len(sessions)):
         state["session"] = i + 1
-        call("continuation", continuation_messages(nonce, strat.context_for_session(i)))
+        if not accuracy_only:
+            call("continuation", continuation_messages(nonce, strat.context_for_session(i)))
         strat.after_session(i, call, nonce)
 
     state["session"] = len(sessions) + 1

@@ -15,7 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(scope="session")
 def cfg():
-    return load_config()
+    c = load_config()
+    c["embedding"] = {"backend": "hash"}   # tests never load or download an embedding model
+    return c
 
 
 @pytest.fixture(scope="session")

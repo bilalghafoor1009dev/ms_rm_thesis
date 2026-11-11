@@ -157,14 +157,17 @@ def small_cfg(cfg):
     return c
 
 
-@pytest.mark.parametrize("strategy", ["full_history", "rolling_window", "running_summary", "bm25"])
+@pytest.mark.parametrize("strategy", ["full_history", "rolling_window", "running_summary", "periodic_summary",
+                                      "bm25", "dense", "hybrid"])
 def test_end_to_end_rows_are_consistent(small_cfg, approx_tc, strategy):
     q = make_question(n_sessions=5)
     scen = [replace(s, block_tokens=8) for s in SCEN]
     client = ScenarioClient(small_cfg, approx_tc, CharEncoder(), scen)
     rows = _run(client, q, strategy, 1, small_cfg, approx_tc)
     n = len(q["haystack_sessions"])
-    assert len(rows) == n + 1 + (n if strategy == "running_summary" else 0)
+    every = small_cfg["strategies"]["periodic_summary"]["every_sessions"]
+    n_summary = {"running_summary": n, "periodic_summary": n // every}.get(strategy, 0)
+    assert len(rows) == n + 1 + n_summary
     for r in rows:
         assert r["label"] == SIM_LABEL
         assert not any("acc" in k or "correct" in k for k in r)                 # never any accuracy

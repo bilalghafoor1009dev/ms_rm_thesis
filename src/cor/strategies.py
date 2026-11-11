@@ -1,10 +1,21 @@
-"""The four memory strategies. Each one only decides WHAT TEXT the model sees;
-prompt layout, model and call schedule are identical for all of them."""
+"""The seven memory strategies. Each one only decides WHAT TEXT the model sees;
+prompt layout, model and call schedule are identical for all of them.
+
+  full_history      no management (baseline)
+  rolling_window    sliding window
+  running_summary   incremental summarisation (summary rewritten after every session)
+  periodic_summary  periodic summarisation (summary rewritten every N sessions)
+  bm25              sparse keyword retrieval
+  dense             dense vector retrieval (local sentence embeddings, cosine similarity)
+  hybrid            BM25 + dense, fused with reciprocal rank fusion
+"""
 import re
 
+import numpy as np
 from rank_bm25 import BM25Okapi
 
 from .data import render_session, render_turn_groups
+from .embed import get_embedder
 from .prompts import summary_messages
 
 _WORD = re.compile(r"\w+")
@@ -74,8 +85,12 @@ class RollingWindow(Strategy):
 
 
 class RunningSummary(Strategy):
-    """Summary of earlier sessions (rewritten after every session) + the current session."""
+    """Incremental summarisation: summary of earlier sessions (rewritten after every session)
+    + the current session."""
     name = "running_summary"
+
+    def summary_input_sessions(self, i):        # 1-based sessions a summary call after session i may show
+        return {i + 1}
 
     def reset(self, sessions):
         super().reset(sessions)
@@ -96,23 +111,64 @@ class RunningSummary(Strategy):
         self.summary = self.tc.truncate(res.text.strip(), max_t)
 
 
-class BM25Retrieval(Strategy):
-    """Top-k most similar PAST turns (chronological order) + the current session."""
-    name = "bm25"
+class PeriodicSummary(Strategy):
+    """Periodic summarisation: the summary is rewritten only every `every_sessions` sessions.
+    In between, the sessions since the last rewrite are appended verbatim after the summary, so
+    the start of the prompt stays the same for a whole period (cache-friendly within a period)."""
+    name = "periodic_summary"
+
+    def reset(self, sessions):
+        super().reset(sessions)
+        self.summary = ""
+        self.done = 0                           # number of sessions already folded into the summary
+
+    def _every(self):
+        return max(1, int(self.cfg.get("every_sessions", 5)))
+
+    def _context(self, upto):                   # summary + every not-yet-summarised session < upto
+        block = "Summary of earlier sessions:\n" + (self.summary or "(none yet)")
+        recent = self.rendered[self.done: upto]
+        if not recent:
+            return block
+        return block + "\n\nSessions since the last summary:\n" + "\n\n".join(recent)
+
+    def context_for_session(self, i):
+        return self._context(i + 1)
+
+    def context_for_question(self, question):
+        return self._context(len(self.sessions))
+
+    def summary_input_sessions(self, i):
+        return set(range(self.done + 1, i + 2))
+
+    def after_session(self, i, call, nonce):
+        if i + 1 - self.done < self._every():
+            return
+        max_t = self.cfg.get("max_summary_tokens", 1500)
+        text = "\n\n".join(self.rendered[self.done: i + 1])
+        res = call("summary", summary_messages(nonce, self.summary, text, plural=True))
+        self.summary = self.tc.truncate(res.text.strip(), max_t)
+        self.done = i + 1
+
+
+class _Retrieval(Strategy):
+    """Top-k most relevant PAST turns (shown in chronological order) + the current session.
+    Subclasses only decide how past turns are ranked."""
+    is_retrieval = True
 
     def reset(self, sessions):
         super().reset(sessions)
         self.turns = [(s, t) for s in sessions for t in s.turns]
         self.turn_session_idx = [s.index - 1 for s, _ in self.turns]
-        self.tok = [_bm25_tokens(t.content) for _, t in self.turns]
 
-    def _retrieve(self, query, before_session):
+    def _order(self, n, query, session):        # indices of the first n turns, best first
+        raise NotImplementedError
+
+    def _retrieve(self, query, before_session, session=None):
         n = sum(1 for k in self.turn_session_idx if k < before_session)
         if n == 0:
             return "(none yet)"
-        bm = BM25Okapi(self.tok[:n])
-        scores = bm.get_scores(_bm25_tokens(query))
-        top = sorted(sorted(range(n), key=lambda k: -scores[k])[: self.cfg.get("top_k", 10)])
+        top = sorted(self._order(n, query, session)[: self.cfg.get("top_k", 10)])
         groups = []
         for k in top:
             s, t = self.turns[k]
@@ -123,15 +179,100 @@ class BM25Retrieval(Strategy):
         return render_turn_groups(groups)
 
     def context_for_session(self, i):
-        past = self._retrieve(self.rendered[i], before_session=i)
+        past = self._retrieve(self.rendered[i], before_session=i, session=i)
         return f"Relevant past excerpts:\n{past}\n\nCurrent session:\n{self.rendered[i]}"
 
     def context_for_question(self, question):
         return "Relevant past excerpts:\n" + self._retrieve(question, before_session=len(self.sessions))
 
 
-REGISTRY = {c.name: c for c in (FullHistory, RollingWindow, RunningSummary, BM25Retrieval)}
+class _BM25Mixin:
+    def _bm25_reset(self):
+        self.tok = [_bm25_tokens(t.content) for _, t in self.turns]
+
+    def _bm25_order(self, n, query):            # index is rebuilt on past turns only: no future IDF
+        scores = BM25Okapi(self.tok[:n]).get_scores(_bm25_tokens(query))
+        return sorted(range(n), key=lambda k: -scores[k])
+
+
+class _DenseMixin:
+    """Each turn is embedded on its own, so a turn's vector never depends on later turns.
+    Query for a session = mean of that session's turn vectors (no text is cut to fit the
+    embedding model); query for the final question = the embedded question."""
+    embedder = None                             # set by make_strategy
+
+    def _dense_reset(self):
+        self.vecs = self.embedder.passages([t.content for _, t in self.turns])
+
+    def _dense_order(self, n, query, session):
+        if session is None:
+            qv = self.embedder.query(query)
+        else:
+            rows = [k for k, si in enumerate(self.turn_session_idx) if si == session]
+            if not rows:
+                return list(range(n))
+            qv = self.vecs[rows].mean(axis=0)
+        sims = self.vecs[:n] @ qv
+        return [int(k) for k in np.argsort(-sims, kind="stable")]
+
+
+class BM25Retrieval(_BM25Mixin, _Retrieval):
+    """Sparse retrieval: top-k past turns by BM25 keyword score."""
+    name = "bm25"
+
+    def reset(self, sessions):
+        super().reset(sessions)
+        self._bm25_reset()
+
+    def _order(self, n, query, session):
+        return self._bm25_order(n, query)
+
+
+class DenseRetrieval(_DenseMixin, _Retrieval):
+    """Dense retrieval: top-k past turns by cosine similarity of sentence embeddings."""
+    name = "dense"
+    needs_embedder = True
+
+    def reset(self, sessions):
+        super().reset(sessions)
+        self._dense_reset()
+
+    def _order(self, n, query, session):
+        return self._dense_order(n, query, session)
+
+
+def rrf_order(rankings, k=60):
+    """Reciprocal rank fusion: score(d) = sum over rankings of 1 / (k + rank of d), rank from 1.
+    Ties are broken by the lower index, so the result is deterministic."""
+    score = {}
+    for order in rankings:
+        for rank, d in enumerate(order, start=1):
+            score[d] = score.get(d, 0.0) + 1.0 / (k + rank)
+    return sorted(score, key=lambda d: (-score[d], d))
+
+
+class HybridRetrieval(_BM25Mixin, _DenseMixin, _Retrieval):
+    """Hybrid retrieval: BM25 and dense rankings of the same past turns, fused with RRF."""
+    name = "hybrid"
+    needs_embedder = True
+
+    def reset(self, sessions):
+        super().reset(sessions)
+        self._bm25_reset()
+        self._dense_reset()
+
+    def _order(self, n, query, session):
+        return rrf_order([self._bm25_order(n, query), self._dense_order(n, query, session)],
+                         self.cfg.get("rrf_k", 60))
+
+
+REGISTRY = {c.name: c for c in (FullHistory, RollingWindow, RunningSummary, PeriodicSummary,
+                                BM25Retrieval, DenseRetrieval, HybridRetrieval)}
+SUMMARY_STRATEGIES = ("running_summary", "periodic_summary")
 
 
 def make_strategy(name, cfg, tc):
-    return REGISTRY[name](cfg["strategies"].get(name, {}) or {}, tc)
+    strat = REGISTRY[name](cfg["strategies"].get(name, {}) or {}, tc)
+    if getattr(strat, "needs_embedder", False):
+        strat.embedder = get_embedder(cfg.get("embedding"), cfg.get("_root", "."))
+    return strat

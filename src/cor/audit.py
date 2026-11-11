@@ -1,4 +1,4 @@
-"""Offline audits: (1) the fixed research sample is intact and reproducible, (2) the four
+"""Offline audits: (1) the fixed research sample is intact and reproducible, (2) the
 strategies receive comparable, chronological inputs with no future information.
 
 Read-only: nothing here writes to data/ or modifies the sample.
@@ -12,7 +12,7 @@ from datetime import datetime
 from .client import LLMResult
 from .data import build_sessions, draw_samples, render_session, turn_line
 from .prompts import continuation_messages, make_nonce, question_messages
-from .strategies import REGISTRY, make_strategy
+from .strategies import REGISTRY, SUMMARY_STRATEGIES, make_strategy
 
 DATE_RE = re.compile(r"^\d{4}/\d{2}/\d{2} \(\w{3}\) \d{2}:\d{2}$")
 HEADER_RE = re.compile(r"### Session (\d+) \(")
@@ -78,18 +78,20 @@ def chronology_facts(q):
 # ------------------------------------------------------------------ strategy input audit
 class _StubCall:
     """Stands in for run_unit's `call` during the audit (no model, no API). Records the schedule
-    and checks every summary prompt only contains the current session."""
+    and checks every summary prompt only contains the sessions it is allowed to show: the
+    current session (running summary) or the sessions since the last rewrite (periodic)."""
 
     def __init__(self):
         self.schedule = []
         self.violations = []
         self.current = None
+        self.allowed = None
 
     def __call__(self, kind, messages):
         self.schedule.append(kind)
         if kind == "summary":
             seen = {int(m) for m in HEADER_RE.findall(messages[-1]["content"])}
-            if seen - {self.current}:
+            if seen - (self.allowed or {self.current}):
                 self.violations.append(f"summary prompt for session {self.current} contains sessions {sorted(seen)}")
             return LLMResult(f"(stub summary through session {self.current})", 0, 0, 0, 0.0, "audit-stub")
         return LLMResult("", 0, 0, 0, 0.0, "audit-stub")
@@ -103,8 +105,10 @@ def audit_strategy_inputs(q, cfg, tc, strategies=None, window_tokens=False):
       * no context ever shows a session later than the current one (no future information)
       * the current session is visible in every continuation call (complete, except for the
         rolling window, which must end with the current session's last turn)
-      * BM25 excerpts come only from strictly earlier sessions
-      * summary prompts only contain the current session
+      * retrieved excerpts (BM25, dense, hybrid) come only from strictly earlier sessions
+        (column name `bm25_excerpt_leaks` is kept from the four-strategy version)
+      * summary prompts only contain the current session (running summary) or the sessions
+        since the last rewrite (periodic summary)
       * the call schedule is identical across strategies apart from summary calls
     """
     strategies = strategies or list(REGISTRY)
@@ -133,11 +137,13 @@ def audit_strategy_inputs(q, cfg, tc, strategies=None, window_tokens=False):
                 ok = render_session(sessions[i]) in ctx
             if not ok:
                 missing_current.append(i + 1)
-            if name == "bm25":
+            if getattr(strat, "is_retrieval", False):    # bm25, dense, hybrid
                 past = ctx.split("\n\nCurrent session:\n", 1)[0]
                 if any(int(m) >= i + 1 for m in HEADER_RE.findall(past)):
                     bm25_leak.append(i + 1)
             stub("continuation", continuation_messages(nonce, ctx))
+            if hasattr(strat, "summary_input_sessions"):
+                stub.allowed = strat.summary_input_sessions(i)
             strat.after_session(i, stub, nonce)
         actx = strat.context_for_question(q["question"])
         aseen = {int(m) for m in HEADER_RE.findall(actx)}
@@ -164,7 +170,8 @@ def audit_strategy_inputs(q, cfg, tc, strategies=None, window_tokens=False):
         "qid": q["question_id"],
         "identical_call_schedule_excl_summary": all(schedules[s] == schedules[ref] for s in strategies),
         "identical_question_and_date_in_answer_call": len(set(answer_tails.values())) == 1,
-        "summary_calls_only_running_summary": all((r["n_summary_calls"] > 0) == (r["strategy"] == "running_summary")
+        # key name kept from the four-strategy version; it now covers both summary strategies
+        "summary_calls_only_running_summary": all((r["n_summary_calls"] > 0) == (r["strategy"] in SUMMARY_STRATEGIES)
                                                   for r in rows),
     }
     return rows, checks

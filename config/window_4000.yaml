@@ -27,8 +27,17 @@ max_tokens:
 strategies:
   full_history: {}
   rolling_window: {window_tokens: 4000}
-  running_summary: {max_summary_tokens: 1500}
+  running_summary: {max_summary_tokens: 1500}                      # incremental summarisation
+  periodic_summary: {every_sessions: 5, max_summary_tokens: 1500}  # periodic summarisation
   bm25: {top_k: 10}
+  dense: {top_k: 10}
+  hybrid: {top_k: 10, rrf_k: 60}
+
+# ---- Local embeddings for dense / hybrid (run on this machine: no API, no cost) ----
+embedding:
+  backend: fastembed                 # 'hash' = test-only stand-in, never for results
+  model: BAAI/bge-small-en-v1.5      # 384-dim, 512-token limit per turn
+  cache_dir: data/.cache/embeddings  # vectors are computed once, then reused
 
 # ---- Simulator only (free dry runs) ----
 sim:

@@ -1,0 +1,10 @@
+check,passed,detail
+seed recorded in sample file matches config,True,file=2026 config=2026
+main sample size,True,120 (expected 120)
+pilot sample size,True,10 (expected 10)
+no duplicate ids,True,
+main and pilot disjoint,True,overlap=0
+all ids exist in dataset,True,missing=0
+main is balanced per question type,True,"knowledge-update=20, multi-session=20, single-session-assistant=20, single-session-preference=20, single-session-user=20, temporal-reasoning=20"
+main re-drawn from seed is identical (incl. order),True,
+pilot re-drawn from seed is identical (incl. order),True,

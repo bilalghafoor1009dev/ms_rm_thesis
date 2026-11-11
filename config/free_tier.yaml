@@ -1,0 +1,57 @@
+# FREE-TIER ACCURACY RUN. Same strategies, prompts, sample and settings as config.yaml; only the
+# model/provider differs. Use with:
+#   python scripts/run.py --mode real --accuracy-only --config config/free_tier.yaml ...
+# This file never measures cost. The prices below are DeepSeek's and are only used when cost is
+# taken from another run (analyze.py --cost-from ...).
+model: gemini-3.5-flash-lite       # CHECK the exact free model id in your provider's console
+base_url: https://generativelanguage.googleapis.com/v1beta/openai/   # any OpenAI-compatible endpoint
+api_key_env: FREE_API_KEY          # name of the variable in .env that holds the key
+min_seconds_between_calls: 4.5     # stay under the free requests-per-minute limit (15/min -> 4.5 s)
+prices_per_million:              # US$ per 1M tokens
+  hit: 0.0028
+  miss: 0.14
+  output: 0.28
+
+tokenizer: deepseek-ai/DeepSeek-V3   # HF tokenizer used for window/summary limits
+data_file: data/longmemeval_s_cleaned.json
+sample_file: data/sample_ids.json
+
+seed: 2026
+sample:
+  per_type: 20        # 6 question types x 20 = 120
+  pilot_size: 10
+
+runs: 1
+workers: 1            # free tiers are rate limited: one call at a time
+temperature: 0
+
+max_tokens:
+  continuation: 100
+  answer: 200
+  summary: 1500
+
+strategies:
+  full_history: {}
+  rolling_window: {window_tokens: 8000}
+  running_summary: {max_summary_tokens: 1500}                      # incremental summarisation
+  periodic_summary: {every_sessions: 5, max_summary_tokens: 1500}  # periodic summarisation
+  bm25: {top_k: 10}
+  dense: {top_k: 10}
+  hybrid: {top_k: 10, rrf_k: 60}
+
+# ---- Local embeddings for dense / hybrid (run on this machine: no API, no cost) ----
+embedding:
+  backend: fastembed                 # 'hash' = test-only stand-in, never for results
+  model: BAAI/bge-small-en-v1.5      # 384-dim, 512-token limit per turn
+  cache_dir: data/.cache/embeddings  # vectors are computed once, then reused
+
+# ---- Simulator only (free dry runs) ----
+sim:
+  cache_block_tokens: 64      # cache hits counted in whole blocks
+  output_tokens: {continuation: 100, answer: 30, summary: 1000}
+  latency_s: 0.0
+
+# ---- Judge (official LongMemEval prompts, this model instead of GPT-4o) ----
+judge:
+  # model / base_url / api_key_env default to the ones above; override here to use another judge
+  max_tokens: 10                     # official value; raise it if the judge model returns empty text

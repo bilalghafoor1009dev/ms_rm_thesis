@@ -3,6 +3,7 @@
   SimClient       - FREE, no network: simulates prefix caching so the whole pipeline
                     (and your Table 2 projection) can be checked before paying anything."""
 import os
+import threading
 import time
 from dataclasses import dataclass
 
@@ -21,10 +22,23 @@ class DeepSeekClient:
     def __init__(self, cfg):
         from openai import OpenAI
         self.cfg = cfg
-        key = os.environ.get("DEEPSEEK_API_KEY")
+        env = cfg.get("api_key_env", "DEEPSEEK_API_KEY")   # any OpenAI-compatible provider
+        key = os.environ.get(env)
         if not key:
-            raise RuntimeError("DEEPSEEK_API_KEY is not set (put it in .env)")
+            raise RuntimeError(f"{env} is not set (put it in .env)")
         self.client = OpenAI(api_key=key, base_url=cfg["base_url"], timeout=180, max_retries=0)
+        self._gap = float(cfg.get("min_seconds_between_calls", 0) or 0)   # for rate-limited free tiers
+        self._gap_lock = threading.Lock()
+        self._next_ok = 0.0
+
+    def _throttle(self):
+        if self._gap <= 0:
+            return
+        with self._gap_lock:
+            wait = self._next_ok - time.time()
+            self._next_ok = max(time.time(), self._next_ok) + self._gap
+        if wait > 0:
+            time.sleep(wait)
 
     def chat(self, messages, max_tokens, unit_key, kind):
         from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
@@ -34,6 +48,7 @@ class DeepSeekClient:
                                               InternalServerError, RateLimitError)),
                wait=wait_exponential(min=2, max=60), stop=stop_after_attempt(6), reraise=True)
         def _call():
+            self._throttle()
             t0 = time.time()
             r = self.client.chat.completions.create(
                 model=self.cfg["model"], messages=messages,

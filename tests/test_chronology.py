@@ -1,4 +1,4 @@
-"""The four strategies receive comparable, chronological inputs with no future information."""
+"""The strategies receive comparable, chronological inputs with no future information."""
 import pytest
 
 from conftest import make_question
@@ -42,7 +42,9 @@ def test_no_future_information_and_current_session_present(cfg, approx_tc, windo
         assert r["n_continuation_calls"] == r["n_sessions"] and r["n_answer_calls"] == 1
         assert r["answer_context_max_session"] <= r["n_sessions"]
     n_sum = {r["strategy"]: r["n_summary_calls"] for r in rows}
-    assert n_sum == {"full_history": 0, "rolling_window": 0, "running_summary": 9, "bm25": 0}
+    assert n_sum == {"full_history": 0, "rolling_window": 0, "running_summary": 9,
+                     "periodic_summary": 9 // c["strategies"]["periodic_summary"]["every_sessions"],
+                     "bm25": 0, "dense": 0, "hybrid": 0}
 
 
 def test_full_history_answer_sees_every_session(cfg, approx_tc):

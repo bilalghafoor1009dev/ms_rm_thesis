@@ -45,6 +45,9 @@ def main():
     ap.add_argument("--limit", type=int, help="only the first N questions (debugging)")
     ap.add_argument("--workers", type=int)
     ap.add_argument("--yes", action="store_true", help="skip the confirmation prompt in real mode")
+    ap.add_argument("--accuracy-only", action="store_true",
+                    help="skip the per-session continuation calls: measures ACCURACY only (far fewer "
+                         "calls and tokens). Costs and cache hits from such a run are NOT the experiment's.")
     args = ap.parse_args()
 
     load_dotenv()
@@ -66,15 +69,16 @@ def main():
     done = done_units(answers_path)
     units = [(data[qid], s, r) for r in range(1, runs + 1) for qid in ids for s in args.strategies
              if (qid, s, r) not in done]
-    print(f"{len(units)} units to run ({len(done)} already done) | mode={args.mode} | out={out}")
+    mode = args.mode + ("_acc" if args.accuracy_only else "")
+    print(f"{len(units)} units to run ({len(done)} already done) | mode={mode} | out={out}")
     if not units:
         return
     if args.mode == "real" and not args.yes:
-        if input("REAL API calls will be billed. Type 'yes' to continue: ").strip() != "yes":
+        if input(f"REAL API calls to {cfg['base_url']} ({cfg['model']}). Type 'yes' to continue: ").strip() != "yes":
             sys.exit("aborted")
 
     client = DeepSeekClient(cfg) if args.mode == "real" else SimClient(cfg, tc)
-    meta = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": args.mode, "sample": args.sample,
+    meta = {"started": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": mode, "accuracy_only": args.accuracy_only, "sample": args.sample,
             "runs": runs, "strategies": args.strategies, "config": {k: v for k, v in cfg.items() if k != "_root"},
             "python": platform.python_version()}
     try:
@@ -88,7 +92,7 @@ def main():
     errors_log = JsonlLogger(out / "errors.jsonl")
     workers = args.workers or cfg.get("workers", 4)
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(run_unit, q, s, r, client, cfg, tc, calls_log, answers_log, args.mode): (q["question_id"], s, r)
+        futs = {ex.submit(run_unit, q, s, r, client, cfg, tc, calls_log, answers_log, mode, args.accuracy_only): (q["question_id"], s, r)
                 for q, s, r in units}
         for fut in tqdm(as_completed(futs), total=len(futs)):
             try:

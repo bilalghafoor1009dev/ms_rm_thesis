@@ -12,3 +12,5 @@ statsmodels>=0.14
 matplotlib>=3.8
 tqdm>=4.66
 tabulate
+fastembed>=0.5
+backoff>=2.2             # imported by LongMemEval's evaluate_qa.py (official judge prompts)

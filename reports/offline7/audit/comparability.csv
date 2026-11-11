@@ -1,0 +1,11 @@
+sample,qid,identical_call_schedule_excl_summary,identical_question_and_date_in_answer_call,summary_calls_only_running_summary
+pilot,6a1eabeb,True,True,True
+pilot,gpt4_f420262d,True,True,True
+pilot,6456829e_abs,True,True,True
+pilot,95bcc1c8,True,True,True
+pilot,gpt4_f420262c,True,True,True
+pilot,70b3e69b,True,True,True
+pilot,bc8a6e93_abs,True,True,True
+pilot,1f2b8d4f,True,True,True
+pilot,fca762bc,True,True,True
+pilot,50635ada,True,True,True

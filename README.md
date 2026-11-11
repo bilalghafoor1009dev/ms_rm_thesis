@@ -7,10 +7,10 @@ MSCS thesis experiment code · Bilal Ghafoor · UET Lahore
 LLM agents resend their growing conversation history on every call. Memory strategies such as
 truncation, summarisation and retrieval are usually judged by how many *tokens* they save — but
 providers bill in *dollars*, and cached input tokens cost a small fraction of uncached ones. This
-repository measures four memory strategies on the LongMemEval benchmark under DeepSeek's real
+repository measures seven memory strategies on the LongMemEval benchmark under DeepSeek's real
 prompt-cache billing, using **cost per correct answer** as the primary metric.
 
-> **Headline (simulated, free dry run):** full history sends ~8× more input tokens than any other
+> **Headline (simulated, free dry run):** full history sends 5–13× more input tokens than any other
 > strategy, yet with prefix caching it is the *cheapest* per question — and without caching it is
 > the most expensive. Token savings and dollar savings point in opposite directions.
 >
@@ -23,7 +23,7 @@ prompt-cache billing, using **cost per correct answer** as the primary metric.
 ## Contents
 
 - [Research question](#research-question)
-- [The four strategies](#the-four-strategies)
+- [The seven strategies](#the-seven-strategies)
 - [How the experiment works](#how-the-experiment-works)
 - [Quick start (free, ~1 minute)](#quick-start-free-1-minute)
 - [Offline validation (no API budget)](#offline-validation-no-api-budget)
@@ -45,17 +45,34 @@ prompt-cache billing, using **cost per correct answer** as the primary metric.
 Do memory strategies that reduce the number of tokens sent to an LLM also reduce what it actually
 costs to get a correct answer, once real provider caching is billed?
 
-## The four strategies
+## The seven strategies
 
 Each strategy only decides **what text the model sees**. Model, prompt layout, call schedule and
-settings are identical for all four (`src/cor/strategies.py`).
+settings are identical for all seven (`src/cor/strategies.py`).
 
 | Strategy | Family | Context the model sees | Prefix-cache behaviour |
 | --- | --- | --- | --- |
 | `full_history` | No management (baseline) | Every session so far, in date order | Only appends → ~96% cache hits |
-| `rolling_window` | Truncation | Most recent turns that fit in 8,000 tokens | Window slides → start changes → ~0 hits |
-| `running_summary` | Compression | Summary rewritten after each session + current session | Summary changes → ~0 hits |
-| `bm25` | Retrieval | Top-10 most similar earlier turns + current session | Different turns each call → ~0 hits |
+| `rolling_window` | Sliding window | Most recent turns that fit in 8,000 tokens | Window slides → start changes → ~7% hits |
+| `periodic_summary` | Periodic summarisation | Summary rewritten every 5 sessions + the sessions since that rewrite | Start is stable for 5 sessions → ~52% hits |
+| `running_summary` | Incremental summarisation | Summary rewritten after each session + current session | Summary changes → ~0 hits |
+| `bm25` | Sparse retrieval | Top-10 past turns by BM25 keyword score + current session | Different turns each call → ~4% hits |
+| `dense` | Dense vector retrieval | Top-10 past turns by embedding cosine similarity + current session | Different turns each call → ~2% hits |
+| `hybrid` | Hybrid retrieval | Top-10 past turns from BM25 and dense rankings fused with reciprocal rank fusion (k = 60) + current session | Different turns each call → ~3% hits |
+
+Hit rates are from the simulated pilot (baseline cache scenario), not measurements.
+
+The first four to be built (`full_history`, `rolling_window`, `running_summary`, `bm25`) are the
+ones in the research proposal; `periodic_summary`, `dense` and `hybrid` were added later so that
+every major family has both of its common variants. The original four produce byte-identical
+prompts before and after that change.
+
+**Dense and hybrid use a local embedding model** (`BAAI/bge-small-en-v1.5`, run with ONNX through
+`fastembed`; no PyTorch, no API, no per-token cost). Each turn is embedded once and stored in
+`data/.cache/embeddings`. The query for a session is the mean of that session's turn vectors; the
+query for the final question is the embedded question. Turns longer than the model's 512-token
+limit are truncated for embedding only (the full turn is still shown to the LLM when retrieved).
+Embedding compute is not part of the billed LLM cost and is reported separately.
 
 ## How the experiment works
 
@@ -144,6 +161,16 @@ Downloads `longmemeval_s_cleaned.json`, prints dataset statistics and writes
 `data/sample_ids.json`: 120 main questions (20 × 6 question types) and 10 separate pilot
 questions, drawn with fixed seed 2026. `sample_ids.json` is committed — it is part of the method.
 
+### 1b. Embeddings for dense / hybrid (free, local, one time)
+
+```bash
+python scripts/embed_turns.py --sample pilot     # ~10 min on a laptop CPU
+python scripts/embed_turns.py --sample main      # ~2 hours the first time; resumable
+```
+
+Skip this if you run without `dense` and `hybrid`. If you skip it and run them anyway, the vectors
+are computed during the run instead (same result, slower first run).
+
 ### 2. Free dry run
 
 ```bash
@@ -151,7 +178,32 @@ python scripts/run.py --mode sim --sample pilot --out experiments/pilot_sim
 python scripts/analyze.py --out experiments/pilot_sim --fake-labels
 ```
 
-10 questions × 4 strategies × 3 runs, ~11 minutes, no API calls.
+10 questions × 7 strategies × 3 runs, no API calls.
+
+### 2b. Accuracy on a free tier (optional)
+
+Accuracy can be measured separately from cost. The per-session continuation calls exist only to
+measure what memory costs on every turn; their replies are never added to the history, so the
+summaries and the final answer prompt are identical without them (enforced by a unit test).
+`--accuracy-only` skips them: about 64 requests and ~0.4M input tokens per question for all seven
+strategies, instead of ~390 requests and ~4.5M tokens.
+
+```bash
+# .env: FREE_API_KEY=...   and check model / base_url / rate limit in config/free_tier.yaml
+python scripts/run.py --mode real --accuracy-only --sample pilot --config config/free_tier.yaml \
+  --out experiments/pilot_acc
+python scripts/judge.py --out experiments/pilot_acc --config config/free_tier.yaml
+python scripts/analyze.py --out experiments/pilot_acc --cost-from experiments/pilot_sim7
+```
+
+`judge.py` uses the official LongMemEval judge prompts with the configured model instead of
+GPT-4o. `--cost-from` joins the measured accuracy with cost from another run (here the simulated
+one), and the report is labelled accordingly. Both runs are resumable, so a daily request cap only
+means re-running the same command the next day.
+
+**What this does and does not give you:** accuracy measured on a free model is real accuracy for
+that model, not for `deepseek-chat`; and cost per correct answer built from it mixes a measured
+numerator from one model with simulated cost for another. Report it as such.
 
 ### 3. Paid pilot
 
@@ -211,11 +263,12 @@ Estimated from the simulator at the prices in `config/config.yaml`.
 
 | Run | Units | Approx. cost (US$) |
 | --- | --- | --- |
-| Smoke test (`--limit 1 --runs 1`) | 4 | 0.05 |
-| Pilot, 1 run | 40 | 1.75 |
-| Pilot, 3 runs | 120 | 5.30 |
-| Full experiment (120 × 4 × 3) | 1,440 | 63 |
-| GPT-4o judge | ~1,500 judgments | a few dollars |
+| Smoke test (`--limit 1 --runs 1`) | 7 | 0.30 |
+| Pilot, 1 run | 70 | 2.80 |
+| Pilot, 3 runs | 210 | 8.50 |
+| Full experiment (120 × 7 × 3) | 2,520 | ~101 (baseline cache) to ~125 (conservative cache) |
+| Full experiment, original four strategies only | 1,440 | ~64 |
+| GPT-4o judge | ~2,600 judgments | a few dollars |
 
 ---
 
@@ -241,15 +294,23 @@ Each run folder `experiments/<name>/` contains:
 
 ## Simulator results
 
-Free dry run: 10 pilot questions × 3 runs, simulated prefix caching. **Not final results** —
-these validate the pipeline and the cost projection before the paid run.
+Free dry run: 10 pilot questions × 1 run, simulated prefix caching, baseline cache scenario
+(`reports/offline7/pilot/scenario_summary_SIMULATED.csv`). **Not final results** — these validate
+the pipeline and the cost projection before the paid run. No accuracy is measured here.
 
 | Strategy | Input tokens / question | Cache hit rate | Cost with cache (US$) | Cost without cache (US$) |
 | --- | --- | --- | --- | --- |
 | `full_history` | 2,582,000 | 95.8% | 0.023 | 0.363 |
-| `bm25` | 325,700 | 4.1% | 0.045 | 0.047 |
-| `rolling_window` | 364,200 | 6.9% | 0.049 | 0.052 |
-| `running_summary` | 312,100 | ~0% | 0.058 | 0.058 |
+| `dense` | 200,100 | 1.7% | 0.029 | 0.029 |
+| `periodic_summary` | 469,900 | 51.9% | 0.036 | 0.070 |
+| `hybrid` | 296,600 | 3.2% | 0.042 | 0.043 |
+| `bm25` | 325,500 | 4.0% | 0.045 | 0.047 |
+| `rolling_window` | 364,000 | 6.9% | 0.049 | 0.052 |
+| `running_summary` | 311,600 | ~0% | 0.058 | 0.058 |
+
+Under the conservative cache scenario the order changes: `dense` is cheapest (0.029) and
+`full_history` is the most expensive (0.070); `periodic_summary` drops to a 28.6% hit rate.
+Dense is cheaper than BM25 because the turns it retrieves are shorter, not because of caching.
 
 Measured dataset size: ~48.8 sessions and ~105,000 history tokens per question (from 20 sampled
 questions).
@@ -301,7 +362,8 @@ src/cor/
   data.py              load dataset, draw samples, order and render sessions
   tokens.py            DeepSeek tokenizer for window / summary limits
   prompts.py           shared prompt layout and run nonce
-  strategies.py        the four memory strategies
+  strategies.py        the seven memory strategies
+  embed.py             local embeddings for dense / hybrid, cached on disk
   client.py            DeepSeek client + free prefix-cache simulator
   runner.py            chronological replay of one unit, JSONL logging
   cachesim.py          offline: scenario cache simulator, exact chat-template tokens (wraps SimClient)
@@ -309,6 +371,7 @@ src/cor/
   audit.py             offline: sample-integrity and input-comparability audits
 scripts/
   prepare_data.py      step 1: data + samples
+  embed_turns.py       step 1b: embed turns once for dense / hybrid (local, free)
   run.py               step 2: run the experiment (resumable, parallel)
   export_for_judge.py  step 3: answers in LongMemEval judge format
   manual_check.py      step 4: 10% hand check, Cohen's kappa
@@ -340,7 +403,10 @@ All settings live in `config/config.yaml`:
 | `temperature` | 0 | Sampling temperature |
 | `strategies.rolling_window.window_tokens` | 8000 | Window size |
 | `strategies.running_summary.max_summary_tokens` | 1500 | Summary cap |
-| `strategies.bm25.top_k` | 10 | Retrieved turns |
+| `strategies.periodic_summary.every_sessions` | 5 | Sessions between summary rewrites |
+| `strategies.bm25.top_k` / `dense.top_k` / `hybrid.top_k` | 10 | Retrieved turns |
+| `strategies.hybrid.rrf_k` | 60 | Reciprocal rank fusion constant |
+| `embedding.model` | `BAAI/bge-small-en-v1.5` | Local embedding model for dense / hybrid |
 
 For a sensitivity test, copy the file and change one value — never edit `config.yaml` for tests:
 
