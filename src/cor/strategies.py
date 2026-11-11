@@ -200,6 +200,7 @@ class _DenseMixin:
     Query for a session = mean of that session's turn vectors (no text is cut to fit the
     embedding model); query for the final question = the embedded question."""
     embedder = None                             # set by make_strategy
+    turn_limit = None                           # turn-level replay: only the first N turns of the session
 
     def _dense_reset(self):
         self.vecs = self.embedder.passages([t.content for _, t in self.turns])
@@ -208,7 +209,7 @@ class _DenseMixin:
         if session is None:
             qv = self.embedder.query(query)
         else:
-            rows = [k for k, si in enumerate(self.turn_session_idx) if si == session]
+            rows = [k for k, si in enumerate(self.turn_session_idx) if si == session][: self.turn_limit]
             if not rows:
                 return list(range(n))
             qv = self.vecs[rows].mean(axis=0)

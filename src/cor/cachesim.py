@@ -30,6 +30,10 @@ p_lookup_fail  probability that a lookup returns nothing (best-effort cache). Th
                value is used, so results are deterministic: hit = (1 - p) * matched_blocks
 scope          unit: one cache per (question, strategy, run, attempt) - what the run nonce
                enforces; global: one shared cache, used to test that the nonce isolates units
+expire_between_sessions
+               True: the cache is emptied whenever a new session starts. Models real use, where
+               sessions are hours or days apart and a provider cache has long expired. Only has
+               an effect when the caller announces session starts (ScenarioClient.new_session).
 """
 from __future__ import annotations
 
@@ -53,6 +57,7 @@ class CacheScenario:
     build_lag: int = 0
     p_lookup_fail: float = 0.0
     scope: str = "unit"
+    expire_between_sessions: bool = False   # cache is empty at the start of every session (TTL expired)
     role: str = "scenario"          # scenario | assumption_test
     description: str = ""
 
@@ -139,6 +144,10 @@ class PrefixCache:
     def drop(self, unit_key):
         if self.s.scope == "unit":
             self.store.pop(unit_key, None)
+
+    def new_session(self, unit_key):
+        if self.s.expire_between_sessions:
+            self.store.pop(self._key(unit_key), None)
 
 
 # ---------------------------------------------------------------- prompt encoders
@@ -238,6 +247,11 @@ class ScenarioClient:
         self.legacy.drop(unit_key)
         for c in self.caches.values():
             c.drop(unit_key)
+
+    def new_session(self, unit_key):
+        """A new session starts: scenarios with expire_between_sessions lose their cache."""
+        for c in self.caches.values():
+            c.new_session(unit_key)
 
 
 class RowCollector:

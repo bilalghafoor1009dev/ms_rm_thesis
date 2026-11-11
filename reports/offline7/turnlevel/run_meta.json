@@ -1,0 +1,83 @@
+{
+  "label": "SIMULATED",
+  "finished": "2026-11-11 17:43:58",
+  "seconds": 496.3,
+  "sample": "pilot",
+  "n_questions": 10,
+  "strategies": [
+    "full_history",
+    "rolling_window",
+    "running_summary",
+    "periodic_summary",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "git_commit": "d50df2f67a9f88f00a63f719a621c25d78a1bb17",
+  "prices_per_million": {
+    "hit": 0.0028,
+    "miss": 0.14,
+    "output": 0.28
+  },
+  "scenarios": [
+    {
+      "name": "warm",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "scenario",
+      "description": "Cache never expires (sessions replayed back to back)."
+    },
+    {
+      "name": "cold_sessions",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": true,
+      "role": "scenario",
+      "description": "Cache is empty at the start of every session; warm inside a session."
+    },
+    {
+      "name": "cold_sessions_conservative",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 1,
+      "p_lookup_fail": 0.1,
+      "scope": "unit",
+      "expire_between_sessions": true,
+      "role": "scenario",
+      "description": "As cold_sessions, plus construction delay and 10% failed lookups (placeholder)."
+    }
+  ],
+  "strategy_params": {
+    "full_history": {},
+    "rolling_window": {
+      "window_tokens": 8000
+    },
+    "running_summary": {
+      "max_summary_tokens": 1500
+    },
+    "periodic_summary": {
+      "every_sessions": 5,
+      "max_summary_tokens": 1500
+    },
+    "bm25": {
+      "top_k": 10
+    },
+    "dense": {
+      "top_k": 10
+    },
+    "hybrid": {
+      "top_k": 10,
+      "rrf_k": 60
+    }
+  }
+}
