@@ -1,0 +1,156 @@
+{
+  "label": "SIMULATED",
+  "note": "Simulated cache billing; no API calls; no accuracy measured.",
+  "finished": "2026-11-27 20:53:54",
+  "seconds": 161.6,
+  "sample": "main",
+  "n_questions": 120,
+  "runs": 1,
+  "repriced_from_calls": false,
+  "strategies": [
+    "periodic_summary",
+    "running_summary"
+  ],
+  "git_commit": "87ba18ff678ab1c1d58735f7a918daf46d709a3b",
+  "git_dirty": true,
+  "python": "3.13.2",
+  "tokenizer": "deepseek-ai/DeepSeek-V3",
+  "prices_per_million": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "sample_file_sha256": "ea4203d2be9854ba6940ec0a9bc2ccffe6db7fe73993a4d264e6a6fa41038d78",
+  "scenarios": [
+    {
+      "name": "optimistic",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": null,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "scenario",
+      "description": "Any shared token prefix with ANY earlier prompt of the unit is reused; cache never fails."
+    },
+    {
+      "name": "baseline",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "scenario",
+      "description": "Original simulator's assumptions, but with exact chat-template token ids."
+    },
+    {
+      "name": "conservative",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 1,
+      "p_lookup_fail": 0.1,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "scenario",
+      "description": "Previous prompt not yet cached (construction delay) and 10% of lookups miss entirely."
+    },
+    {
+      "name": "test_build_lag_only",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 1,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Construction delay only (isolates this component of the conservative scenario)."
+    },
+    {
+      "name": "test_message_boundary",
+      "match": "message_boundary",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Reuse only whole messages. Tests dependence on intra-message prefix caching."
+    },
+    {
+      "name": "test_request_prefix",
+      "match": "request_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Reuse only if an entire earlier request is a prefix. Tests dependence on partial-prefix reuse."
+    },
+    {
+      "name": "test_block_256",
+      "match": "token_prefix",
+      "block_tokens": 256,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Coarser cache granularity (256-token blocks)."
+    },
+    {
+      "name": "test_global_scope",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "global",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "One cache shared by all units in a worker. Must equal baseline if the run nonce isolates units."
+    }
+  ],
+  "primary": "baseline",
+  "sim_output_tokens": {
+    "continuation": 100,
+    "answer": 30,
+    "summary": 500
+  },
+  "max_tokens": {
+    "continuation": 100,
+    "answer": 200,
+    "summary": 1500
+  },
+  "strategy_params": {
+    "full_history": {},
+    "rolling_window": {
+      "window_tokens": 8000
+    },
+    "running_summary": {
+      "max_summary_tokens": 1500
+    },
+    "periodic_summary": {
+      "every_sessions": 5,
+      "max_summary_tokens": 1500
+    },
+    "bm25": {
+      "top_k": 10
+    },
+    "dense": {
+      "top_k": 10
+    },
+    "hybrid": {
+      "top_k": 10,
+      "rrf_k": 60
+    }
+  }
+}

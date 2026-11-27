@@ -6,12 +6,22 @@
 # is the price-agnostic result; presets only translate it into dollars.
 
 presets:
-  config_yaml: from_config            # prices_per_million in the --config file (r_hit = 0.02)
-  ref_hit_10pct_unverified:           # recollection of DeepSeek's late-2025 list price - VERIFY
-    {hit: 0.028, miss: 0.28, output: 0.42}
+  config_yaml: from_config            # prices_per_million in the --config file (V4-Flash off-peak, r_hit = 0.02)
+  ref_hit_10pct_unverified:           # earlier deepseek-chat list price (late 2025), from recollection;
+    {hit: 0.028, miss: 0.28, output: 0.42} # no longer on DeepSeek's pricing page, so it cannot be checked there
   ref_v3_early2025_unverified:        # recollection of DeepSeek-V3 early-2025 list price - VERIFY
     {hit: 0.07, miss: 0.27, output: 1.10}
-  illustrative_hit_50pct:             # a 50% cached-input discount, illustrative only
+  # Official DeepSeek list prices, api-docs.deepseek.com/quick_start/pricing, checked 2026-11-27.
+  # Off-peak = half of peak. Peak: 01:00-04:00 and 06:00-10:00 UTC, Mon-Fri.
+  v4_flash_peak_official_nov2026:     # deepseek-flash (DeepSeek-V4.1-Flash-1017); r_hit = 0.02, r_out = 4
+    {hit: 0.006, miss: 0.30, output: 1.20}
+  v4_flash_offpeak_official_nov2026:  # same as config_yaml
+    {hit: 0.003, miss: 0.15, output: 0.60}
+  v4_pro_peak_official_nov2026:       # deepseek-v4-pro (DeepSeek-V4-Pro-0813); r_hit = 0.033, r_out = 3
+    {hit: 0.044, miss: 1.32, output: 3.96}
+  v4_pro_offpeak_official_nov2026:
+    {hit: 0.022, miss: 0.66, output: 1.98}
+  illustrative_hit_50pct:           # a 50% cached-input discount, illustrative only
     {hit: 0.50, miss: 1.00, output: 4.00}
   no_cache_discount:                  # cached tokens billed like uncached ones
     {hit: 0.28, miss: 0.28, output: 0.42}

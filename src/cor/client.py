@@ -100,6 +100,7 @@ class SimClient:
         block = self.sim["cache_block_tokens"]
         hit = min(total, (self.tc.count(prompt[:best]) // block) * block) if best else 0
         prev.append(prompt)
+        del prev[:-4]           # only the last 4 prompts are ever compared; bound memory
         out = min(max_tokens, self.sim["output_tokens"][kind])
         if kind == "summary":   # fake summary of realistic length: tail of old summary + session
             text = self.tc.truncate(messages[-1]["content"][-out * 8:], out)

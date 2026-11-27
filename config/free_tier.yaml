@@ -7,10 +7,10 @@ model: gemini-3.5-flash-lite       # CHECK the exact free model id in your provi
 base_url: https://generativelanguage.googleapis.com/v1beta/openai/   # any OpenAI-compatible endpoint
 api_key_env: FREE_API_KEY          # name of the variable in .env that holds the key
 min_seconds_between_calls: 4.5     # stay under the free requests-per-minute limit (15/min -> 4.5 s)
-prices_per_million:              # US$ per 1M tokens
-  hit: 0.0028
-  miss: 0.14
-  output: 0.28
+prices_per_million:              # US$ per 1M tokens: deepseek-flash (DeepSeek-V4.1-Flash), off-peak list price,
+  hit: 0.003                     # api-docs.deepseek.com/quick_start/pricing, checked 2026-11-27
+  miss: 0.15                     # (peak = 2x; ratios hit/miss = 0.02 and output/miss = 4 are the same)
+  output: 0.60
 
 tokenizer: deepseek-ai/DeepSeek-V3   # HF tokenizer used for window/summary limits
 data_file: data/longmemeval_s_cleaned.json

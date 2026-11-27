@@ -169,6 +169,9 @@ def main():
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--out")
     ap.add_argument("--report-dir")
+    ap.add_argument("--from-calls", action="store_true",
+                    help="re-price an existing <out>/calls_SIMULATED.csv instead of simulating again "
+                         "(token counts and cache hits do not depend on prices)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -185,20 +188,25 @@ def main():
     ids = json.loads(sample_file.read_text(encoding="utf-8"))[args.sample]   # read-only
     if args.limit:
         ids = ids[: args.limit]
-    print("Loading dataset ...", flush=True)
-    data = {q["question_id"]: q for q in load_dataset(root / cfg["data_file"])}
-    units = [(data[qid], s, r) for r in range(1, args.runs + 1) for qid in ids for s in args.strategies]
-    print(f"[{SIM_LABEL}] {len(units)} units x {len(scenarios)} scenarios | workers={args.workers} | no API calls")
-
     t0 = time.time()
-    rows = []
-    with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
-                             initargs=(cfg, scen_cfg)) as ex:
-        futs = [ex.submit(_run, q, s, r) for q, s, r in units]
-        for f in tqdm(as_completed(futs), total=len(futs)):
-            rows.extend(f.result())
-    calls = pd.DataFrame(rows)
-    calls.to_csv(out / "calls_SIMULATED.csv", index=False)
+    if args.from_calls:
+        calls = pd.read_csv(out / "calls_SIMULATED.csv")
+        if set(calls.qid) != set(ids):
+            raise SystemExit(f"{out / 'calls_SIMULATED.csv'} does not match the {args.sample} sample")
+        print(f"[{SIM_LABEL}] re-pricing {len(calls)} logged calls | no simulation, no API calls")
+    else:
+        print("Loading dataset ...", flush=True)
+        data = {q["question_id"]: q for q in load_dataset(root / cfg["data_file"])}
+        units = [(data[qid], s, r) for r in range(1, args.runs + 1) for qid in ids for s in args.strategies]
+        print(f"[{SIM_LABEL}] {len(units)} units x {len(scenarios)} scenarios | workers={args.workers} | no API calls")
+        rows = []
+        with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
+                                 initargs=(cfg, scen_cfg)) as ex:
+            futs = [ex.submit(_run, q, s, r) for q, s, r in units]
+            for f in tqdm(as_completed(futs), total=len(futs)):
+                rows.extend(f.result())
+        calls = pd.DataFrame(rows)
+        calls.to_csv(out / "calls_SIMULATED.csv", index=False)
 
     u = unit_table(calls, scenarios)
     u.to_csv(rep / "unit_tokens_SIMULATED.csv", index=False)
@@ -216,7 +224,8 @@ def main():
         commit, dirty = None, None
     meta = {"label": SIM_LABEL, "note": "Simulated cache billing; no API calls; no accuracy measured.",
             "finished": time.strftime("%Y-%m-%d %H:%M:%S"), "seconds": round(time.time() - t0, 1),
-            "sample": args.sample, "n_questions": len(ids), "runs": args.runs, "strategies": args.strategies,
+            "sample": args.sample, "n_questions": len(ids), "runs": args.runs,
+            "repriced_from_calls": args.from_calls, "strategies": args.strategies,
             "git_commit": commit, "git_dirty": dirty, "python": sys.version.split()[0],
             "tokenizer": cfg["tokenizer"], "prices_per_million": cfg["prices_per_million"],
             "sample_file_sha256": sha256_file(sample_file),

@@ -1,0 +1,36 @@
+label,schedule,scenario,strategy,n_questions,calls_per_q,input_tokens_per_q,cache_hit_rate_%,cost_cache_per_q_$,cost_nocache_per_q_$,rank_cache
+SIMULATED,"per turn, cache never expires",warm,bm25,120,246.15833333333333,1343567.0083333333,24.461928430923503,0.16794917845,0.21626255125,6
+SIMULATED,"per turn, cache never expires",warm,dense,120,246.15833333333333,739778.975,31.189063373061302,0.09177701665,0.12569434624999998,4
+SIMULATED,"per turn, cache never expires",warm,full_history,120,246.15833333333333,12940747.808333334,99.08339499831469,0.0709862280499999,1.95583967125,2
+SIMULATED,"per turn, cache never expires",warm,hybrid,120,246.15833333333333,1201673.1166666667,27.07576035618228,0.14715023389999998,0.1949784675,5
+SIMULATED,"per turn, cache never expires",warm,periodic_summary,120,255.34166666666667,1678668.35,85.99848405632554,0.059824240500000014,0.2720377525,1
+SIMULATED,"per turn, cache never expires",warm,rolling_window,120,246.15833333333333,1865623.9083333334,24.76369064899374,0.22665747825000002,0.29457108625,7
+SIMULATED,"per turn, cache never expires",warm,running_summary,120,293.9583333333333,689422.875,55.08932380579916,0.09099056644999999,0.14682093124999998,3
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,bm25,120,246.15833333333333,1343567.0083333333,23.612408712452197,0.16962701684999998,0.21626255125,5
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,dense,120,246.15833333333333,739778.975,30.79305319988762,0.09220766785,0.12569434624999998,2
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,full_history,120,246.15833333333333,12940747.808333334,79.40820024879848,0.44526547604999994,1.95583967125,7
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,hybrid,120,246.15833333333333,1201673.1166666667,26.48516158450023,0.14819350269999998,0.1949784675,4
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,periodic_summary,120,255.34166666666667,1678668.35,72.13295387779645,0.0940394117,0.2720377525,3
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,rolling_window,120,246.15833333333333,1865623.9083333334,19.49100235989418,0.24111765265000001,0.29457108625,6
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,running_summary,120,293.9583333333333,689422.875,55.088086055552864,0.09099182084999999,0.14682093124999998,1
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,bm25,120,246.15833333333333,1343567.0083333333,10.288778984792108,0.19594176516999998,0.21626255125,5
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,dense,120,246.15833333333333,739778.975,13.236969866574,0.11129947121,0.12569434625,1
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,full_history,120,246.15833333333333,12940747.808333334,55.252934265480306,0.90476866789,1.95583967125,7
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,hybrid,120,246.15833333333333,1201673.1166666667,11.689741415673678,0.17432901293999997,0.1949784675,4
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,periodic_summary,120,255.34166666666667,1678668.35,48.83056263019434,0.1515413821,0.2720377525,3
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,rolling_window,120,246.15833333333333,1865623.9083333334,5.679472670065526,0.27899531904999997,0.29457108625,6
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,running_summary,120,293.9583333333333,689422.875,34.70025853145648,0.11165389781,0.14682093124999998,2
+SIMULATED,"per session, cache never expires (main design)",session_warm,bm25,120,,329686.49166666664,4.0453785653284395,0.05037842495,0.05233897374999999,5
+SIMULATED,"per session, cold cache at each session start",session_cold,bm25,120,,329686.49166666664,0.0,0.05233897374999999,0.05233897374999999,3
+SIMULATED,"per session, cache never expires (main design)",session_warm,dense,120,,202171.3,1.9679680877882602,0.032626831,0.033211695,2
+SIMULATED,"per session, cold cache at each session start",session_cold,dense,120,,202171.3,0.0,0.033211695,0.033211695,1
+SIMULATED,"per session, cache never expires (main design)",session_warm,full_history,120,,2668696.1083333334,95.9743396285851,0.026684686649999997,0.40319041625,1
+SIMULATED,"per session, cold cache at each session start",session_cold,full_history,120,,2668696.1083333334,0.0,0.40319041625,0.40319041625,7
+SIMULATED,"per session, cache never expires (main design)",session_warm,hybrid,120,,303171.35,3.197311795238347,0.046936782499999996,0.048361702500000006,4
+SIMULATED,"per session, cold cache at each session start",session_cold,hybrid,120,,303171.35,0.0,0.048361702500000006,0.048361702500000006,2
+SIMULATED,"per session, cache never expires (main design)",session_warm,periodic_summary,120,,471806.88333333336,51.933903889278426,0.0431479557,0.0791670325,3
+SIMULATED,"per session, cold cache at each session start",session_cold,periodic_summary,120,,471806.88333333336,0.0,0.0791670325,0.0791670325,6
+SIMULATED,"per session, cache never expires (main design)",session_warm,rolling_window,120,,373367.3416666667,6.855232674005745,0.05512860685,0.058891101249999994,6
+SIMULATED,"per session, cold cache at each session start",session_cold,rolling_window,120,,373367.3416666667,0.0,0.058891101249999994,0.058891101249999994,4
+SIMULATED,"per session, cache never expires (main design)",session_warm,running_summary,120,,313796.51666666666,0.005438768679767053,0.0786329687,0.07863547750000001,7
+SIMULATED,"per session, cold cache at each session start",session_cold,running_summary,120,,313796.51666666666,0.0,0.07863547750000001,0.07863547750000001,5

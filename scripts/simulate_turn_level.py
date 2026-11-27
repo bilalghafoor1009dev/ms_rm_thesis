@@ -21,7 +21,9 @@ import argparse  # noqa: E402
 import json  # noqa: E402
 import subprocess  # noqa: E402
 import time  # noqa: E402
-from concurrent.futures import ProcessPoolExecutor, as_completed  # noqa: E402
+import gc  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pandas as pd  # noqa: E402
@@ -71,6 +73,10 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 2)))
     ap.add_argument("--report-dir")
+    ap.add_argument("--tasks-per-worker", type=int, default=20,
+                    help="restart each worker process after this many units (releases memory)")
+    ap.add_argument("--out", help="per-call output folder (default experiments/offline_<sample>7_turnlevel)")
+    ap.add_argument("--fresh", action="store_true", help="ignore a previous partial run and start over")
     ap.add_argument("--session-level", help="scenario_summary_SIMULATED.csv of the one-call-per-session run "
                                             "(default: reports/offline7/<sample>/)")
     ap.add_argument("--session-calls", help="calls_SIMULATED.csv of the one-call-per-session run "
@@ -79,7 +85,7 @@ def main():
     cfg = load_config(args.config)
     root = Path(cfg["_root"])
     rep = Path(args.report_dir or root / "reports" / "offline7" / "turnlevel")
-    out = root / "experiments" / f"offline_{args.sample}7_turnlevel"
+    out = Path(args.out or root / "experiments" / f"offline_{args.sample}7_turnlevel")
     rep.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     prices = cfg["prices_per_million"]
@@ -88,16 +94,54 @@ def main():
     if args.limit:
         ids = ids[: args.limit]
     print("Loading dataset ...", flush=True)
-    data = {q["question_id"]: q for q in load_dataset(root / cfg["data_file"])}
-    units = [(data[qid], s) for qid in ids for s in args.strategies]
+    wanted = set(ids)
+    data = {q["question_id"]: q for q in load_dataset(root / cfg["data_file"]) if q["question_id"] in wanted}
+    gc.collect()                                              # keep only the sampled questions in memory
+    units = [(qid, s) for qid in ids for s in args.strategies]
     units.sort(key=lambda u: u[1] != "full_history")          # longest units first
-    print(f"[{SIM_LABEL}] {len(units)} units, one call per user turn | workers={args.workers} | no API calls")
-    t0, rows = time.time(), []
-    with ProcessPoolExecutor(max_workers=args.workers, initializer=_init, initargs=(cfg,)) as ex:
-        futs = [ex.submit(_run, q, s) for q, s in units]
-        for f in tqdm(as_completed(futs), total=len(futs)):
-            rows.extend(f.result())
-    calls = pd.DataFrame(rows)
+
+    # Checkpointing: every finished unit is appended to calls_partial.csv at once, so an interrupted
+    # run resumes where it stopped (re-run the same command) and never holds all rows in memory.
+    part = out / "calls_partial.csv"
+    if args.fresh and part.exists():
+        part.unlink()
+    done = set()
+    if part.exists():
+        prev = pd.read_csv(part, usecols=["qid", "strategy"])
+        done = set(zip(prev.qid, prev.strategy))
+        del prev
+    todo = [u for u in units if u not in done]
+    print(f"[{SIM_LABEL}] {len(units)} units ({len(done)} already done), one call per user turn | "
+          f"workers={args.workers} | no API calls", flush=True)
+    t0 = time.time()
+    cols = list(pd.read_csv(part, nrows=0).columns) if part.exists() else None
+    ctx = mp.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=args.workers, initializer=_init, initargs=(cfg,), mp_context=ctx,
+                             max_tasks_per_child=args.tasks_per_worker) as ex:
+        pending, it = set(), iter(todo)
+        bar = tqdm(total=len(todo))
+
+        def fill():
+            for qid, s in it:
+                pending.add(ex.submit(_run, data[qid], s))
+                if len(pending) >= 2 * args.workers:          # bounded queue: little data in flight
+                    return
+
+        fill()
+        while pending:
+            finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+            for f in finished:
+                pending.discard(f)
+                df = pd.DataFrame(f.result())
+                if cols is None:
+                    cols = list(df.columns)
+                df[cols].to_csv(part, mode="a", header=not part.exists(), index=False)
+                bar.update(1)
+            fill()
+        bar.close()
+    del data
+    gc.collect()
+    calls = pd.read_csv(part)
     calls.to_csv(out / "calls_SIMULATED.csv", index=False)
 
     nq = calls.qid.nunique()

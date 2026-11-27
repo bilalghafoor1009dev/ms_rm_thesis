@@ -129,6 +129,7 @@ pip install -r requirements-dev.txt                    # adds pytest + jinja2 (c
 pytest                                                  # unit tests
 python scripts/audit_inputs.py                          # sample integrity + chronology/comparability audit
 python scripts/simulate_scenarios.py --sample main      # conservative / baseline / optimistic cache + assumption tests
+python scripts/simulate_scenarios.py --sample main --out experiments/offline_main7 --report-dir reports/offline7/main --from-calls   # re-price after a price change (no re-simulation)
 python scripts/cost_sensitivity.py --sample main        # price presets, ratio grid, break-even thresholds
 python scripts/cost_sensitivity.py --sample main --hit 0.028 --miss 0.28 --output 0.42   # your own prices
 python scripts/offline_readiness.py                     # writes reports/offline_readiness.md
@@ -294,29 +295,31 @@ Each run folder `experiments/<name>/` contains:
 
 ## Simulator results
 
-Free dry run: 10 pilot questions × 1 run, simulated prefix caching, baseline cache scenario
-(`reports/offline7/pilot/scenario_summary_SIMULATED.csv`). **Not final results** — these validate
-the pipeline and the cost projection before the paid run. No accuracy is measured here.
+Free simulation: 120 main questions × 7 strategies, simulated prefix caching, baseline cache
+scenario (`reports/offline7/main/scenario_summary_SIMULATED.csv`). These are the results reported
+in the thesis paper (`docs/`). Prices: DeepSeek V4.1-Flash off-peak list price (US$0.003 hit /
+0.15 miss / 0.60 output per 1M tokens, api-docs.deepseek.com, checked 2026-11-27). No accuracy is measured here.
 
 | Strategy | Input tokens / question | Cache hit rate | Cost with cache (US$) | Cost without cache (US$) |
 | --- | --- | --- | --- | --- |
-| `full_history` | 2,582,000 | 95.8% | 0.023 | 0.363 |
-| `dense` | 200,100 | 1.7% | 0.029 | 0.029 |
-| `periodic_summary` | 469,900 | 51.9% | 0.036 | 0.070 |
-| `hybrid` | 296,600 | 3.2% | 0.042 | 0.043 |
-| `bm25` | 325,500 | 4.0% | 0.045 | 0.047 |
-| `rolling_window` | 364,000 | 6.9% | 0.049 | 0.052 |
-| `running_summary` | 311,600 | ~0% | 0.058 | 0.058 |
+| `full_history` | 2,668,700 | 96.0% | 0.027 | 0.403 |
+| `dense` | 202,200 | 2.0% | 0.033 | 0.033 |
+| `periodic_summary` | 471,800 | 51.9% | 0.043 | 0.079 |
+| `hybrid` | 303,200 | 3.2% | 0.047 | 0.048 |
+| `bm25` | 329,700 | 4.0% | 0.050 | 0.052 |
+| `rolling_window` | 373,400 | 6.9% | 0.055 | 0.059 |
+| `running_summary` | 313,800 | ~0% | 0.079 | 0.079 |
 
-Under the conservative cache scenario the order changes: `dense` is cheapest (0.029) and
-`full_history` is the most expensive (0.070); `periodic_summary` drops to a 28.6% hit rate.
+Under the conservative cache scenario the order changes: `dense` is cheapest (0.033) and
+`full_history` is second most expensive (0.078, just below `running_summary`); `periodic_summary` drops to a 28.8% hit rate.
 Dense is cheaper than BM25 because the turns it retrieves are shorter, not because of caching.
+Per-turn calls with a cold cache at each session are in `reports/offline7/turnlevel_main/`.
 
 Measured dataset size: ~48.8 sessions and ~105,000 history tokens per question (from 20 sampled
 questions).
 
-**Sensitivity check:** halving the rolling window from 8,000 to 4,000 tokens cut its cost by
-~46% (1 question, simulator), confirming that without cache hits cost scales with tokens sent.
+**Sensitivity checks (120 questions):** summary length 500 / 1,500 tokens and window size 4,000 / 16,000
+tokens, configs in `config/sensitivity/`, results in `reports/offline7/sensitivity/` (paper Section 4.9).
 
 ---
 
@@ -394,7 +397,7 @@ All settings live in `config/config.yaml`:
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `model` | `deepseek-chat` | DeepSeek model name — verify before paid runs |
-| `prices_per_million` | hit 0.0028, miss 0.14, output 0.28 | US$ per 1M tokens |
+| `prices_per_million` | hit 0.003, miss 0.15, output 0.60 | US$ per 1M tokens (DeepSeek V4.1-Flash off-peak, checked 2026-11-27) |
 | `tokenizer` | `deepseek-ai/DeepSeek-V3` | Used only for window and summary limits |
 | `seed` | 2026 | Sampling seed |
 | `sample.per_type` / `pilot_size` | 20 / 10 | 120 main questions, 10 pilot |
