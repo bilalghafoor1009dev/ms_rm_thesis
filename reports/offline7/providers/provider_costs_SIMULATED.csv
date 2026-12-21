@@ -1,0 +1,265 @@
+label,provider,provider_label,pattern,ttl_pattern,strategy,hit_rate_%,cost_cache_on_$,cost_cache_off_$,cost_best_$,cache_pays,rank
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,bm25,4.0453785653284395,0.05037842495,0.05233897375,0.05037842495,True,8
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,dense,1.9679680877882604,0.032626830999999995,0.03321169499999999,0.032626830999999995,True,3
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,full_history,95.9743396285851,0.026684686649999994,0.40319041625,0.026684686649999994,True,1
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,hybrid,3.197311795238347,0.0469367825,0.04836170249999999,0.0469367825,True,6
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,periodic_summary,51.93390388927843,0.043147955499999995,0.07916703230000001,0.043147955499999995,True,5
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,rolling_window,6.855232674005745,0.055128606850000005,0.05889110125,0.055128606850000005,True,10
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,running_summary,0.0054387686797670535,0.0786329687,0.07863547750000001,0.0786329687,True,11
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,bm25_tail,0.0,0.052339214999999994,0.052339214999999994,0.052339214999999994,False,9
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,dense_tail,0.0,0.033211283749999994,0.033211283749999994,0.033211283749999994,False,4
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,hybrid_tail,0.0,0.04836060999999999,0.04836060999999999,0.04836060999999999,False,7
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_warm,False,rolling_window_periodic,72.12012515227799,0.02781077069999999,0.0878888475,0.02781077069999999,True,2
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,bm25,0.0,0.05233897375,0.05233897375,0.05233897375,False,5
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,dense,0.0,0.03321169499999999,0.03321169499999999,0.03321169499999999,False,2
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,full_history,0.0,0.40319041625,0.40319041625,0.40319041625,False,11
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,hybrid,0.0,0.04836170249999999,0.04836170249999999,0.04836170249999999,False,4
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,periodic_summary,0.0,0.07916703230000001,0.07916703230000001,0.07916703230000001,False,9
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,rolling_window,0.0,0.05889110125,0.05889110125,0.05889110125,False,7
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,running_summary,0.0,0.07863547750000001,0.07863547750000001,0.07863547750000001,False,8
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,bm25_tail,0.0,0.052339214999999994,0.052339214999999994,0.052339214999999994,False,6
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,dense_tail,0.0,0.033211283749999994,0.033211283749999994,0.033211283749999994,False,1
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,hybrid_tail,0.0,0.04836060999999999,0.04836060999999999,0.04836060999999999,False,3
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",session_cold,False,rolling_window_periodic,0.0,0.0878888475,0.0878888475,0.0878888475,False,10
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,bm25,24.461928430923503,0.16794917824999997,0.21626255104999997,0.16794917824999997,True,9
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,dense,31.189063373061302,0.09177701645000001,0.12569434605,0.09177701645000001,True,5
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,full_history,99.08339499831469,0.0709862278499999,1.95583967105,0.0709862278499999,True,3
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,hybrid,27.07576035618228,0.1471502337,0.19497846729999999,0.1471502337,True,7
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,periodic_summary,85.99848405632554,0.05982424070000005,0.2720377527,0.05982424070000005,True,2
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,rolling_window,24.76369064899374,0.22665747805,0.29457108605,0.22665747805,True,11
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,running_summary,55.08932380579916,0.09099056624999999,0.14682093105,0.09099056624999999,True,4
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,bm25_tail,13.812137696930925,0.18899162465,0.21627255104999996,0.18899162465,True,10
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,dense_tail,25.088508921927556,0.09841047465000001,0.12569336105,0.09841047465000001,True,6
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,hybrid_tail,15.443251561417505,0.1676991917,0.1949791773,0.1676991917,True,8
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",warm,False,rolling_window_periodic,93.95134274130216,0.050961664199999965,0.47178612979999995,0.050961664199999965,True,1
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,bm25,23.612408712452197,0.16962701664999996,0.21626255104999997,0.16962701664999996,True,8
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,dense,30.79305319988762,0.09220766765,0.12569434605,0.09220766765,True,2
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,full_history,79.40820024879848,0.4452654758499999,1.95583967105,0.4452654758499999,True,11
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,hybrid,26.48516158450023,0.14819350249999996,0.19497846729999999,0.14819350249999996,True,6
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,periodic_summary,72.13295387779645,0.09403941189999998,0.2720377527,0.09403941189999998,True,3
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,rolling_window,19.49100235989418,0.24111765245,0.29457108605,0.24111765245,True,10
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,running_summary,55.088086055552864,0.09099182065000001,0.14682093105,0.09099182065000001,True,1
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,bm25_tail,13.812137696930925,0.18899162465,0.21627255104999996,0.18899162465,True,9
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,dense_tail,25.088508921927556,0.09841047465000001,0.12569336105,0.09841047465000001,True,4
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,hybrid_tail,15.443251561417505,0.1676991917,0.1949791773,0.1676991917,True,7
+SIMULATED,deepseek_v41_flash_offpeak,"DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",cold_sessions,True,rolling_window_periodic,78.57041885414132,0.11985550739999998,0.47178612979999995,0.11985550739999998,True,5
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,bm25,4.0453785653284395,0.04600915736666667,0.047502908833333336,0.04600915736666667,True,7
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,dense,1.9679680877882604,0.02920517133333333,0.029650782,0.02920517133333333,True,1
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,full_history,95.9743396285851,0.0881027469,0.3749642551666667,0.0881027469,True,11
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,hybrid,3.197311795238347,0.04270513566666667,0.043790789000000004,0.04270513566666667,True,5
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,periodic_summary,51.93390388927843,0.042527990773333336,0.06997109690666667,0.042527990773333336,True,4
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,rolling_window,6.855232674005745,0.05075156543333335,0.053618227833333344,0.05075156543333335,True,9
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,running_summary,0.0054387686797670535,0.05866040086666668,0.05866231233333334,0.05866040086666668,True,10
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,bm25_tail,0.0,0.047503134,0.047503134,0.047503134,False,8
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,dense_tail,0.0,0.029650398166666665,0.029650398166666665,0.029650398166666665,False,2
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,hybrid_tail,0.0,0.04378976933333334,0.04378976933333334,0.04378976933333334,False,6
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_warm,False,rolling_window_periodic,72.12012515227799,0.034909018199999996,0.08068279100000002,0.034909018199999996,True,3
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,bm25,0.0,0.047502908833333336,0.047502908833333336,0.047502908833333336,False,5
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,dense,0.0,0.029650782,0.029650782,0.029650782,False,2
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,full_history,0.0,0.3749642551666667,0.3749642551666667,0.3749642551666667,False,11
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,hybrid,0.0,0.043790789000000004,0.043790789000000004,0.043790789000000004,False,4
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,periodic_summary,0.0,0.06997109690666667,0.06997109690666667,0.06997109690666667,False,9
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,rolling_window,0.0,0.053618227833333344,0.053618227833333344,0.053618227833333344,False,7
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,running_summary,0.0,0.05866231233333334,0.05866231233333334,0.05866231233333334,False,8
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,bm25_tail,0.0,0.047503134,0.047503134,0.047503134,False,6
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,dense_tail,0.0,0.029650398166666665,0.029650398166666665,0.029650398166666665,False,1
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,hybrid_tail,0.0,0.04378976933333334,0.04378976933333334,0.04378976933333334,False,3
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",session_cold,False,rolling_window_periodic,0.0,0.08068279100000002,0.08068279100000002,0.08068279100000002,False,10
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,bm25,24.461928430923503,0.1581620256066667,0.1949722144066667,0.1581620256066667,True,8
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,dense,31.189063373061302,0.08460011480666668,0.11044188974000001,0.08460011480666668,True,3
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,full_history,99.08339499831469,0.3824987125399999,1.818577526406667,0.3824987125399999,True,11
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,hybrid,27.07576035618228,0.13866651064000002,0.17510706957333336,0.13866651064000002,True,6
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,periodic_summary,85.99848405632554,0.08277125042666673,0.24445773576000004,0.08277125042666673,True,2
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,rolling_window,24.76369064899374,0.21631647907333337,0.26806018040666674,0.21631647907333337,True,10
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,running_summary,55.08932380579916,0.07423861494,0.11677603574000002,0.07423861494,True,1
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,bm25_tail,13.812137696930925,0.1741960800066667,0.19498154774,0.1741960800066667,True,9
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,dense_tail,25.088508921927556,0.08965400934,0.11044097040666669,0.08965400934,True,4
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,hybrid_tail,15.443251561417505,0.1543229813066667,0.17510773224000004,0.1543229813066667,True,7
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",warm,False,rolling_window_periodic,93.95134274130216,0.11283272363999998,0.43346088790666665,0.11283272363999998,True,5
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,bm25,23.612408712452197,0.15944037867333336,0.1949722144066667,0.15944037867333336,True,7
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,dense,30.79305319988762,0.08492823000666667,0.11044188974000001,0.08492823000666667,True,2
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,full_history,79.40820024879848,0.6676638538733333,1.818577526406667,0.6676638538733333,True,11
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,hybrid,26.48516158450023,0.1394613821066667,0.17510706957333336,0.1394613821066667,True,5
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,periodic_summary,72.13295387779645,0.10883995229333333,0.24445773576000004,0.10883995229333333,True,4
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,rolling_window,19.49100235989418,0.2273337548066667,0.26806018040666674,0.2273337548066667,True,10
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,running_summary,55.088086055552864,0.07423957067333334,0.11677603574000002,0.07423957067333334,True,1
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,bm25_tail,13.812137696930925,0.1741960800066667,0.19498154774,0.1741960800066667,True,9
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,dense_tail,25.088508921927556,0.08965400934,0.11044097040666669,0.08965400934,True,3
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,hybrid_tail,15.443251561417505,0.1543229813066667,0.17510773224000004,0.1543229813066667,True,6
+SIMULATED,deepseek_v4_flash_launch,"DeepSeek V4-Flash (launch price, 24 Apr 2026)",cold_sessions,True,rolling_window_periodic,78.57041885414132,0.16532327084,0.43346088790666665,0.16532327084,True,8
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,bm25,4.0453785653284395,0.8403072691666666,0.7074729833333333,0.7074729833333333,False,7
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,dense,1.9679680877882604,0.5439794499999999,0.4524426,0.4524426,False,2
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,full_history,95.9743396285851,0.5728079508333332,5.385492216666667,0.5728079508333332,True,4
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,hybrid,3.197311795238347,0.782764375,0.6544426999999999,0.6544426999999999,False,6
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,periodic_summary,51.93390388927843,0.7313839783333332,1.0835470966666667,0.7313839783333332,True,9
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,rolling_window,6.855232674005745,0.9200898741666667,0.7948346833333334,0.7948346833333334,False,10
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,running_summary,0.0054387686797670535,1.3105503316666665,1.1536930333333333,1.1536930333333333,False,11
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,bm25_tail,0.0,0.87232025,0.7074762,0.7074762,False,8
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,dense_tail,0.0,0.5535213958333333,0.45243711666666664,0.45243711666666664,False,1
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,hybrid_tail,0.0,0.8060101666666666,0.6544281333333333,0.6544281333333333,False,5
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_warm,False,rolling_window_periodic,72.12012515227799,0.4839475649999999,1.1814713000000001,0.4839475649999999,True,3
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,bm25,0.0,0.8723162291666666,0.7074729833333333,0.7074729833333333,False,5
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,dense,0.0,0.55352825,0.4524426,0.4524426,False,2
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,full_history,0.0,6.719840270833334,5.385492216666667,5.385492216666667,False,11
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,hybrid,0.0,0.806028375,0.6544426999999999,0.6544426999999999,False,4
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,periodic_summary,0.0,1.3194505383333335,1.0835470966666667,1.0835470966666667,False,8
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,rolling_window,0.0,0.9815183541666668,0.7948346833333334,0.7948346833333334,False,7
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,running_summary,0.0,1.3105912916666664,1.1536930333333333,1.1536930333333333,False,9
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,bm25_tail,0.0,0.87232025,0.7074762,0.7074762,False,6
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,dense_tail,0.0,0.5535213958333333,0.45243711666666664,0.45243711666666664,False,1
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,hybrid_tail,0.0,0.8060101666666666,0.6544281333333333,0.6544281333333333,False,3
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),session_cold,False,rolling_window_periodic,0.0,1.464814125,1.1814713000000001,1.1814713000000001,False,10
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,bm25,24.461928430923503,2.8155860908333334,2.9325923466666666,2.8155860908333334,True,9
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,dense,31.189063373061302,1.5411534475000002,1.72501628,1.5411534475000002,True,4
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,full_history,99.08339499831469,1.824210410833332,26.126953946666667,1.824210410833332,True,6
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,hybrid,27.07576035618228,2.4687720016666668,2.6488045633333335,2.4687720016666668,True,7
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,periodic_summary,85.99848405632554,1.069252145000001,3.69462837,1.069252145000001,True,2
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,rolling_window,24.76369064899374,3.800724500833334,3.976706146666667,3.800724500833334,True,11
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,running_summary,55.08932380579916,1.5354993575,2.10230408,1.5354993575,True,3
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,bm25_tail,13.812137696930925,3.1591396374999996,2.93272568,2.93272568,False,10
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,dense_tail,25.088508921927556,1.6494544708333332,1.7250031466666667,1.6494544708333332,True,5
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,hybrid_tail,15.443251561417505,2.8042654350000005,2.64881403,2.64881403,False,8
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),warm,False,rolling_window_periodic,93.95134274130216,0.9924986433333327,6.339573396666666,0.9924986433333327,True,1
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,bm25,23.612408712452197,2.8429793708333335,2.9325923466666666,2.8429793708333335,True,8
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,dense,30.79305319988762,1.5481844874999997,1.72501628,1.5481844874999997,True,2
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,full_history,79.40820024879848,7.934892010833333,26.126953946666667,7.934892010833333,True,11
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,hybrid,26.48516158450023,2.485804961666667,2.6488045633333335,2.485804961666667,True,6
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,periodic_summary,72.13295387779645,1.6278671849999995,3.69462837,1.6278671849999995,True,3
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,rolling_window,19.49100235989418,4.036808980833333,3.976706146666667,3.976706146666667,False,10
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,running_summary,55.088086055552864,1.5355198374999999,2.10230408,1.5355198374999999,True,1
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,bm25_tail,13.812137696930925,3.1591396374999996,2.93272568,2.93272568,False,9
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,dense_tail,25.088508921927556,1.6494544708333332,1.7250031466666667,1.6494544708333332,True,4
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,hybrid_tail,15.443251561417505,2.8042654350000005,2.64881403,2.64881403,False,7
+SIMULATED,anthropic_sonnet55_5m,Anthropic Claude Sonnet 5.5 (5-min cache),cold_sessions,True,rolling_window_periodic,78.57041885414132,2.117296083333333,6.339573396666666,2.117296083333333,True,5
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,bm25,4.0453785653284395,1.3148314066666666,0.7074729833333333,0.7074729833333333,False,5
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,dense,1.9679680877882604,0.8412684,0.4524426,0.4524426,False,2
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,full_history,95.9743396285851,0.7339569133333331,5.385492216666667,0.7339569133333331,True,8
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,hybrid,3.197311795238347,1.2229813999999999,0.6544426999999999,0.6544426999999999,False,4
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,periodic_summary,51.93390388927843,1.0715527033333334,1.0835470966666667,1.0715527033333334,True,10
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,rolling_window,6.855232674005745,1.4417480866666668,0.7948346833333334,0.7948346833333334,False,9
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,running_summary,0.0054387686797670535,1.7812195066666667,1.1536930333333333,1.1536930333333333,False,11
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,bm25_tail,0.0,1.3668524,0.7074762,0.7074762,False,6
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,dense_tail,0.0,0.8567742333333332,0.45243711666666664,0.45243711666666664,False,1
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,hybrid_tail,0.0,1.2607562666666665,0.6544281333333333,0.6544281333333333,False,3
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_warm,False,rolling_window_periodic,72.12012515227799,0.7209344399999998,1.1814713000000001,0.7209344399999998,True,7
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,bm25,0.0,1.3668459666666666,0.7074729833333333,0.7074729833333333,False,5
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,dense,0.0,0.8567851999999999,0.4524426,0.4524426,False,2
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,full_history,0.0,10.722884433333334,5.385492216666667,5.385492216666667,False,11
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,hybrid,0.0,1.2607853999999998,0.6544426999999999,0.6544426999999999,False,4
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,periodic_summary,0.0,2.0271608633333336,1.0835470966666667,1.0835470966666667,False,8
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,rolling_window,0.0,1.5415693666666668,0.7948346833333334,0.7948346833333334,False,7
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,running_summary,0.0,1.7812860666666666,1.1536930333333333,1.1536930333333333,False,9
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,bm25_tail,0.0,1.3668524,0.7074762,0.7074762,False,6
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,dense_tail,0.0,0.8567742333333332,0.45243711666666664,0.45243711666666664,False,1
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,hybrid_tail,0.0,1.2607562666666665,0.6544281333333333,0.6544281333333333,False,3
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),session_cold,False,rolling_window_periodic,0.0,2.3148426,1.1814713000000001,1.1814713000000001,False,10
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,bm25,24.461928430923503,4.337943003333333,2.9325923466666666,2.9325923466666666,False,9
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,dense,31.189063373061302,2.30472671,1.72501628,1.72501628,False,4
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,full_history,99.08339499831469,2.002133723333331,26.126953946666667,2.002133723333331,True,6
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,hybrid,27.07576035618228,3.783238476666667,2.6488045633333335,2.6488045633333335,False,7
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,periodic_summary,85.99848405632554,1.4218106700000017,3.69462837,1.4218106700000017,True,2
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,rolling_window,24.76369064899374,5.9061643633333345,3.976706146666667,3.976706146666667,False,11
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,running_summary,55.08932380579916,1.9999360699999997,2.10230408,1.9999360699999997,True,5
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,bm25_tail,13.812137696930925,4.89621335,2.93272568,2.93272568,False,10
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,dense_tail,25.088508921927556,2.4807162833333334,1.7250031466666667,1.7250031466666667,False,3
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,hybrid_tail,15.443251561417505,4.3284150100000005,2.64881403,2.64881403,False,8
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),warm,False,rolling_window_periodic,93.95134274130216,1.2689577433333326,6.339573396666666,1.2689577433333326,True,1
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,bm25,23.612408712452197,4.382457083333333,2.9325923466666666,2.9325923466666666,False,7
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,dense,30.79305319988762,2.3161521499999997,1.72501628,1.72501628,False,2
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,full_history,79.40820024879848,11.931991323333333,26.126953946666667,11.931991323333333,True,11
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,hybrid,26.48516158450023,3.810917036666667,2.6488045633333335,2.6488045633333335,False,5
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,periodic_summary,72.13295387779645,2.329560109999999,3.69462837,2.329560109999999,True,4
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,rolling_window,19.49100235989418,6.289801643333334,3.976706146666667,3.976706146666667,False,10
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,running_summary,55.088086055552864,1.9999693500000002,2.10230408,1.9999693500000002,True,3
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,bm25_tail,13.812137696930925,4.89621335,2.93272568,2.93272568,False,8
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,dense_tail,25.088508921927556,2.4807162833333334,1.7250031466666667,1.7250031466666667,False,1
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,hybrid_tail,15.443251561417505,4.3284150100000005,2.64881403,2.64881403,False,6
+SIMULATED,anthropic_sonnet55_1h,Anthropic Claude Sonnet 5.5 (1-hour cache),cold_sessions,True,rolling_window_periodic,78.57041885414132,3.096753583333333,6.339573396666666,3.096753583333333,True,9
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,bm25,4.0453785653284395,0.8512609758333334,0.7170929833333333,0.7170929833333333,False,6
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,dense,1.9679680877882604,0.5539973166666666,0.4620626,0.4620626,False,2
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,full_history,95.9743396285851,0.8385542974999999,5.395112216666667,0.8385542974999999,True,10
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,hybrid,3.197311795238347,0.7933537083333333,0.6640627,0.6640627,False,5
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,periodic_summary,51.93390388927843,0.7838734176666666,1.1115337626666666,0.7838734176666666,True,8
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,rolling_window,6.855232674005745,0.9322693941666667,0.8044546833333334,0.8044546833333334,False,9
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,running_summary,0.0054387686797670535,1.4157720383333334,1.2589130333333332,1.2589130333333332,False,11
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,bm25_tail,0.0,0.88194025,0.7170962,0.7170962,False,7
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,dense_tail,0.0,0.5631413958333332,0.46205711666666666,0.46205711666666666,False,1
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,hybrid_tail,0.0,0.8156301666666667,0.6640481333333333,0.6640481333333333,False,4
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_warm,False,rolling_window_periodic,72.12012515227799,0.5344370049999999,1.1910913,0.5344370049999999,True,3
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,bm25,0.0,0.8819362291666666,0.7170929833333333,0.7170929833333333,False,5
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,dense,0.0,0.56314825,0.4620626,0.4620626,False,2
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,full_history,0.0,6.729460270833334,5.395112216666667,5.395112216666667,False,11
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,hybrid,0.0,0.815648375,0.6640627,0.6640627,False,4
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,periodic_summary,0.0,1.3474372043333336,1.1115337626666666,1.1115337626666666,False,8
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,rolling_window,0.0,0.9911383541666667,0.8044546833333334,0.8044546833333334,False,7
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,running_summary,0.0,1.4158112916666665,1.2589130333333332,1.2589130333333332,False,10
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,bm25_tail,0.0,0.88194025,0.7170962,0.7170962,False,6
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,dense_tail,0.0,0.5631413958333332,0.46205711666666666,0.46205711666666666,False,1
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,hybrid_tail,0.0,0.8156301666666667,0.6640481333333333,0.6640481333333333,False,3
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),session_cold,False,rolling_window_periodic,0.0,1.474434125,1.1910913,1.1910913,False,9
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,bm25,24.461928430923503,2.897543996833333,2.9816840126666664,2.897543996833333,True,8
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,dense,31.189063373061302,1.6133181268333334,1.774107946,1.6133181268333334,True,3
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,full_history,99.08339499831469,3.1555153034999983,26.176045612666666,3.1555153034999983,True,10
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,hybrid,27.07576035618228,2.550399881,2.6978962293333333,2.550399881,True,6
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,periodic_summary,85.99848405632554,1.2810734123333343,3.7620867040000006,1.2810734123333343,True,1
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,rolling_window,24.76369064899374,3.896015900166667,4.025797812666666,3.896015900166667,True,11
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,running_summary,55.08932380579916,1.7181708635,2.246995746,1.7181708635,True,5
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,bm25_tail,13.812137696930925,3.226789756833333,2.9818173459999993,2.9818173459999993,False,9
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,dense_tail,25.088508921927556,1.7171059235,1.7740948126666667,1.7171059235,True,4
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,hybrid_tail,15.443251561417505,2.8719149143333333,2.697905696,2.697905696,False,7
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),warm,False,rolling_window_periodic,93.95134274130216,1.3278654559999994,6.388665062666667,1.3278654559999994,True,2
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,bm25,23.612408712452197,2.9237958901666663,2.9816840126666664,2.9237958901666663,True,8
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,dense,30.79305319988762,1.6200562068333333,1.774107946,1.6200562068333333,True,1
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,full_history,79.40820024879848,9.011585170166665,26.176045612666666,9.011585170166665,True,11
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,hybrid,26.48516158450023,2.566723134333333,2.6978962293333333,2.566723134333333,True,6
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,periodic_summary,72.13295387779645,1.8164128256666663,3.7620867040000006,1.8164128256666663,True,4
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,rolling_window,19.49100235989418,4.122263526833333,4.025797812666666,4.025797812666666,False,10
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,running_summary,55.088086055552864,1.7181904901666667,2.246995746,1.7181904901666667,True,3
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,bm25_tail,13.812137696930925,3.226789756833333,2.9818173459999993,2.9818173459999993,False,9
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,dense_tail,25.088508921927556,1.7171059235,1.7740948126666667,1.7171059235,True,2
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,hybrid_tail,15.443251561417505,2.8719149143333333,2.697905696,2.697905696,False,7
+SIMULATED,openai_gpt56_terra,OpenAI GPT-5.6 Terra (30-min cache),cold_sessions,True,rolling_window_periodic,78.57041885414132,2.405796336,6.388665062666667,2.405796336,True,5
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,bm25,4.0453785653284395,0.25629984874999995,0.26530236874999996,0.25629984874999995,True,7
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,dense,1.9679680877882604,0.166980375,0.16966597499999997,0.166980375,True,1
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,full_history,95.9743396285851,0.29070674124999996,2.0195595812500002,0.29070674124999996,True,10
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,hybrid,3.197311795238347,0.2388730125,0.24541601249999997,0.2388730125,True,4
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,periodic_summary,51.93390388927843,0.24093644125,0.40633016125,0.24093644125,True,5
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,rolling_window,6.855232674005745,0.28078624625000004,0.29806300625,0.28078624625000004,True,9
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,running_summary,0.0054387686797670535,0.4326233675000001,0.4326348875,0.4326233675000001,True,11
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,bm25_tail,0.0,0.26530357499999996,0.26530357499999996,0.26530357499999996,False,8
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,dense_tail,0.0,0.16966391874999998,0.16966391874999998,0.16966391874999998,False,3
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,hybrid_tail,0.0,0.24541054999999998,0.24541054999999998,0.24541054999999998,False,6
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_warm,False,rolling_window_periodic,72.12012515227799,0.16718301749999995,0.44305173750000004,0.16718301749999995,True,2
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,bm25,0.0,0.26530236874999996,0.26530236874999996,0.26530236874999996,False,5
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,dense,0.0,0.16966597499999997,0.16966597499999997,0.16966597499999997,False,2
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,full_history,0.0,2.0195595812500002,2.0195595812500002,2.0195595812500002,False,11
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,hybrid,0.0,0.24541601249999997,0.24541601249999997,0.24541601249999997,False,4
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,periodic_summary,0.0,0.40633016125,0.40633016125,0.40633016125,False,8
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,rolling_window,0.0,0.29806300625,0.29806300625,0.29806300625,False,7
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,running_summary,0.0,0.4326348875,0.4326348875,0.4326348875,False,9
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,bm25_tail,0.0,0.26530357499999996,0.26530357499999996,0.26530357499999996,False,6
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,dense_tail,0.0,0.16966391874999998,0.16966391874999998,0.16966391874999998,False,1
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,hybrid_tail,0.0,0.24541054999999998,0.24541054999999998,0.24541054999999998,False,3
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),session_cold,False,rolling_window_periodic,0.0,0.44305173750000004,0.44305173750000004,0.44305173750000004,False,10
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,bm25,24.461928430923503,0.87787501,1.09972213,0.87787501,True,8
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,dense,31.189063373061302,0.491138265,0.646881105,0.491138265,True,3
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,full_history,99.08339499831469,1.1426684499999995,9.79760773,1.1426684499999995,True,10
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,hybrid,27.07576035618228,0.7736822712500001,0.99330171125,0.7736822712500001,True,6
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,periodic_summary,85.99848405632554,0.4110358387500002,1.38548563875,0.4110358387500002,True,1
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,rolling_window,24.76369064899374,1.1794166050000001,1.4912648050000001,1.1794166050000001,True,11
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,running_summary,55.08932380579916,0.53200011,0.78836403,0.53200011,True,5
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,bm25_tail,13.812137696930925,0.97450257,1.0997721299999998,0.97450257,True,9
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,dense_tail,25.088508921927556,0.52159762,0.64687618,0.52159762,True,4
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,hybrid_tail,15.443251561417505,0.8680400212500001,0.9933052612500001,0.8680400212500001,True,7
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),warm,False,rolling_window_periodic,93.95134274130216,0.44498278374999983,2.3773400237499995,0.44498278374999983,True,2
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,bm25,23.612408712452197,0.88557937,1.09972213,0.88557937,True,8
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,dense,30.79305319988762,0.493115745,0.646881105,0.493115745,True,1
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,full_history,79.40820024879848,2.86129765,9.79760773,2.86129765,True,11
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,hybrid,26.48516158450023,0.7784727912500001,0.99330171125,0.7784727912500001,True,6
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,periodic_summary,72.13295387779645,0.5681463187499999,1.38548563875,0.5681463187499999,True,4
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,rolling_window,19.49100235989418,1.245815365,1.4912648050000001,1.245815365,True,10
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,running_summary,55.088086055552864,0.53200587,0.78836403,0.53200587,True,3
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,bm25_tail,13.812137696930925,0.97450257,1.0997721299999998,0.97450257,True,9
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,dense_tail,25.088508921927556,0.52159762,0.64687618,0.52159762,True,2
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,hybrid_tail,15.443251561417505,0.8680400212500001,0.9933052612500001,0.8680400212500001,True,7
+SIMULATED,google_gemini38_flash,Google Gemini 3.8 Flash (implicit cache),cold_sessions,True,rolling_window_periodic,78.57041885414132,0.76133206375,2.3773400237499995,0.76133206375,True,5

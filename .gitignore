@@ -5,3 +5,12 @@ data/*.json
 experiments/
 !data/sample_ids.json
 data/.cache/
+
+# papers and drafts are not published in this repository
+docs/*.pdf
+docs/*.docx
+.DS_Store
+docs/base_paper_research/
+docs/base_papers_pdf/
+docs/dis_review/
+docs/dis_wang/

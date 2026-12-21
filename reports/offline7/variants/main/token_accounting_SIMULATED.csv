@@ -1,0 +1,9 @@
+label,strategy,kind,n_calls,exact_prompt_tokens,legacy_prompt_tokens,mean_diff_per_call,min_diff,max_diff,rel_diff_%,baseline_hit_tokens,legacy_hit_tokens,calls_with_hit_diff,max_abs_hit_diff
+SIMULATED,bm25_tail,answer,120,281023,281623,-5.0,-5,-5,-0.21305078065356878,0.0,0,0,0.0
+SIMULATED,bm25_tail,continuation,5736,39281549,39310229,-5.0,-5,-5,-0.07295810970727237,0.0,2304,36,64.0
+SIMULATED,dense_tail,answer,120,222927,223527,-5.0,-5,-5,-0.2684239487847106,0.0,0,0,0.0
+SIMULATED,dense_tail,continuation,5736,24037300,24065980,-5.0,-5,-5,-0.11917237527829741,0.0,11520,180,64.0
+SIMULATED,hybrid_tail,answer,120,260047,260647,-5.0,-5,-5,-0.23019639589176166,0.0,0,0,0.0
+SIMULATED,hybrid_tail,continuation,5736,36119641,36148321,-5.0,-5,-5,-0.07933978455043597,0.0,7296,114,64.0
+SIMULATED,rolling_window_periodic,answer,120,1453924,1454524,-5.0,-5,-5,-0.04125060844647459,1443904.0,1444608,11,64.0
+SIMULATED,rolling_window_periodic,continuation,5736,66548354,66577034,-5.0,-5,-5,-0.043077917829742914,47599424.0,47626624,425,64.0

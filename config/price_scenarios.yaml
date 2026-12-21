@@ -21,6 +21,10 @@ presets:
     {hit: 0.044, miss: 1.32, output: 3.96}
   v4_pro_offpeak_official_nov2026:
     {hit: 0.022, miss: 0.66, output: 1.98}
+  # DeepSeek-V4-Flash launch price, api-docs.deepseek.com/news/news260424/ (24 Apr 2026), replaced on
+  # 10 Sep 2026 by V4.1-Flash (news260910). Checked 2026-12-21. r_hit = 0.20, r_out = 2.
+  v4_flash_launch_official_apr2026:
+    {hit: 0.028, miss: 0.14, output: 0.28}
   illustrative_hit_50pct:           # a 50% cached-input discount, illustrative only
     {hit: 0.50, miss: 1.00, output: 4.00}
   no_cache_discount:                  # cached tokens billed like uncached ones

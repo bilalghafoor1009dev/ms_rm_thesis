@@ -1,0 +1,42 @@
+{
+  "label": "SIMULATED",
+  "sample": "main",
+  "n_questions": 114,
+  "excluded_abstention": 6,
+  "strategies": [
+    "full_history",
+    "rolling_window",
+    "running_summary",
+    "periodic_summary",
+    "bm25",
+    "dense",
+    "hybrid",
+    "rolling_window_periodic",
+    "bm25_tail",
+    "dense_tail",
+    "hybrid_tail"
+  ],
+  "strategy_params": {
+    "full_history": {},
+    "rolling_window": {
+      "window_tokens": 8000
+    },
+    "running_summary": {
+      "max_summary_tokens": 1500
+    },
+    "periodic_summary": {
+      "every_sessions": 5,
+      "max_summary_tokens": 1500
+    },
+    "bm25": {
+      "top_k": 10
+    },
+    "dense": {
+      "top_k": 10
+    },
+    "hybrid": {
+      "top_k": 10,
+      "rrf_k": 60
+    }
+  }
+}

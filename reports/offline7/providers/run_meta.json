@@ -1,0 +1,63 @@
+{
+  "label": "SIMULATED",
+  "providers": {
+    "deepseek_v41_flash_offpeak": {
+      "label": "DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)",
+      "hit": 0.003,
+      "miss": 0.15,
+      "output": 0.6,
+      "write": 1.0,
+      "ttl": "no fixed TTL; cleared after hours to days",
+      "pattern": "cold_sessions"
+    },
+    "deepseek_v4_flash_launch": {
+      "label": "DeepSeek V4-Flash (launch price, 24 Apr 2026)",
+      "hit": 0.028,
+      "miss": 0.14,
+      "output": 0.28,
+      "write": 1.0,
+      "ttl": "no fixed TTL; cleared after hours to days",
+      "pattern": "cold_sessions"
+    },
+    "anthropic_sonnet55_5m": {
+      "label": "Anthropic Claude Sonnet 5.5 (5-min cache)",
+      "hit": 0.1,
+      "miss": 2.0,
+      "output": 10.0,
+      "write": 1.25,
+      "ttl": "5 min, refreshed on use",
+      "pattern": "cold_sessions"
+    },
+    "anthropic_sonnet55_1h": {
+      "label": "Anthropic Claude Sonnet 5.5 (1-hour cache)",
+      "hit": 0.1,
+      "miss": 2.0,
+      "output": 10.0,
+      "write": 2.0,
+      "ttl": "1 h",
+      "pattern": "cold_sessions"
+    },
+    "openai_gpt56_terra": {
+      "label": "OpenAI GPT-5.6 Terra (30-min cache)",
+      "hit": 0.2,
+      "miss": 2.0,
+      "output": 12.0,
+      "write": 1.25,
+      "ttl": "30 min minimum",
+      "pattern": "cold_sessions"
+    },
+    "google_gemini38_flash": {
+      "label": "Google Gemini 3.8 Flash (implicit cache)",
+      "hit": 0.075,
+      "miss": 0.75,
+      "output": 3.75,
+      "write": 1.0,
+      "ttl": "best effort, up to 24 h",
+      "pattern": "cold_sessions"
+    }
+  },
+  "inputs": [
+    "reports/offline7/turnlevel_main/turnlevel_summary_SIMULATED.csv",
+    "reports/offline7/variants/turnlevel_main/turnlevel_summary_SIMULATED.csv"
+  ]
+}

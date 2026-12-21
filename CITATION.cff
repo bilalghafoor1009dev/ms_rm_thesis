@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of Memory Strategies in LLM Agents"
+type: software
+authors:
+  - family-names: Ghafoor
+    given-names: Bilal
+    email: bilalghafoor1010@gmail.com
+    affiliation: "University of Engineering and Technology (UET), Lahore"
+repository-code: "https://github.com/bilalghafoor1009dev/ms_rm_thesis"
+license: MIT
+date-released: 2026-12-21
+keywords:
+  - large language models
+  - prompt caching
+  - agent memory
+  - LongMemEval
+  - cost
+references:
+  - type: article
+    title: "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory"
+    authors:
+      - family-names: Wu
+        given-names: Di
+    conference:
+      name: "ICLR 2025"

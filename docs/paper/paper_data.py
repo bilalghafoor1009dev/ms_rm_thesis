@@ -15,6 +15,9 @@ from matplotlib.patches import FancyBboxPatch  # noqa: E402
 
 rep, tl, aud, calls_csv, out = (Path(a) for a in sys.argv[1:6])
 sens = Path(sys.argv[6]) if len(sys.argv) > 6 else None   # optional: reports/offline7/sensitivity
+variants = Path(sys.argv[7]) if len(sys.argv) > 7 else None   # optional: reports/offline7/variants
+providers = Path(sys.argv[8]) if len(sys.argv) > 8 else None  # optional: reports/offline7/providers
+evid = Path(sys.argv[9]) if len(sys.argv) > 9 else None       # optional: reports/offline7/evidence
 fig_dir = out / "fig"
 fig_dir.mkdir(parents=True, exist_ok=True)
 
@@ -123,6 +126,46 @@ if sens and sens.exists():
                                       "input": float(r["input_tokens_per_q"])}
                                   for s, r in gg.set_index("strategy").iterrows()}
                              for sc, gg in g.groupby("scenario") if sc in ("baseline", "conservative")}
+# cache-friendly layout variants (same sample, same prices)
+N["variants"] = {}
+if variants and variants.exists():
+    vm = json.loads((variants / "main" / "run_meta.json").read_text(encoding="utf-8"))
+    assert vm["prices_per_million"] == P and vm["n_questions"] == N["n_questions"], "variant run does not match"
+    v = pd.read_csv(variants / "main" / "scenario_summary_SIMULATED.csv")
+    N["variants"]["session"] = {sc: {s: {"cost": float(r["cost_cache_per_q_$"]), "hit_rate": float(r["cache_hit_rate_%"]),
+                                         "input": float(r["input_tokens_per_q"]),
+                                         "lo": float(r["cost_cache_ci95_low_$"]), "hi": float(r["cost_cache_ci95_high_$"])}
+                                     for s, r in g.set_index("strategy").iterrows()}
+                                for sc, g in v.groupby("scenario") if sc in ("baseline", "conservative")}
+    vt = pd.read_csv(variants / "turnlevel_main" / "turnlevel_summary_SIMULATED.csv")
+    assert int(vt.n_questions.max()) == N["n_questions"]
+    N["variants"]["turn"] = {sc: {s: {"cost": float(r["cost_cache_per_q_$"]), "hit_rate": float(r["cache_hit_rate_%"])}
+                                  for s, r in g.set_index("strategy").iterrows()} for sc, g in vt.groupby("scenario")}
+# provider billing models (write premium, cache lifetime)
+N["providers"] = {}
+if providers and providers.exists():
+    pm = json.loads((providers / "run_meta.json").read_text(encoding="utf-8"))
+    pc = pd.read_csv(providers / "provider_costs_SIMULATED.csv")
+    pb = pd.read_csv(providers / "provider_breakeven_SIMULATED.csv")
+    for name, spec in pm["providers"].items():
+        g = pc[pc.provider == name]
+        N["providers"][name] = {**spec, "cost": {pat: {s: {"on": float(r["cost_cache_on_$"]), "off": float(r["cost_cache_off_$"]),
+                                                          "best": float(r["cost_best_$"]), "rank": int(r["rank"]),
+                                                          "hit_rate": float(r["hit_rate_%"])}
+                                                      for s, r in gg.set_index("strategy").iterrows()}
+                                                for pat, gg in g.groupby("pattern")},
+                                "r_hit_star": {pat: {a: (None if pd.isna(x) else float(x)) for a, x in zip(gg.alt, gg.r_hit_star)}
+                                               for pat, gg in pb[pb.provider == name].groupby("pattern")}}
+# evidence check: is the answer still in the prompt at question time (free, no model)
+N["evidence"] = {}
+if evid and evid.exists():
+    em = json.loads((evid / "run_meta.json").read_text(encoding="utf-8"))
+    es = pd.read_csv(evid / "evidence_summary_SIMULATED.csv").set_index("strategy")
+    et = pd.read_csv(evid / "evidence_by_type_SIMULATED.csv").set_index("question_type")
+    N["evidence"] = {"n_questions": int(em["n_questions"]), "excluded": int(em["excluded_abstention"]),
+                     "all": {s: float(r.all_turns_found_pct) for s, r in es.iterrows()},
+                     "any": {s: float(r.any_turn_found_pct) for s, r in es.iterrows()},
+                     "by_type": {qt: {s: float(v) for s, v in r.items()} for qt, r in et.iterrows()}}
 (out / "numbers.json").write_text(json.dumps(N, indent=1, default=str))
 
 # ---------------------------------------------------------------- figures
@@ -183,7 +226,7 @@ plt.close(fig)
 
 # Fig 5: cost vs hit/miss price ratio (miss and output prices fixed at config values)
 u = ut[ut.scenario == "baseline"].groupby("strategy")[["hit", "miss", "out"]].mean()
-rr = np.linspace(0, 0.15, 301)
+rr = np.linspace(0, 0.22, 441)   # up to V4-Flash launch ratio 0.2
 ends = []
 fig, ax = plt.subplots(figsize=(6.6, 3.6))
 for s in order:
@@ -216,9 +259,9 @@ if rd and 0 < rd < 0.15:
     ax.axvline(rd * 100, color=ORANGE, lw=0.8, ls=":")
     ax.text(rd * 100 + 0.2, ax.get_ylim()[1] * 0.75, f"dense retrieval\ncheaper above {rd*100:.1f}%", fontsize=8,
             color=MUTED, va="top")
-ax.set_xlim(0, 15)
+ax.set_xlim(0, 22)
 ax.set_ylim(0, None)
-for key, lab in [("v4_pro_peak_official_nov2026", "V4-Pro"), ("ref_hit_10pct_unverified", "earlier\ndeepseek-chat")]:
+for key, lab in [("v4_pro_peak_official_nov2026", "V4-Pro"), ("v4_flash_launch_official_apr2026", "V4-Flash\nat launch")]:
     if key in N["presets"]:
         rx = N["presets"][key]["r_hit"] * 100
         ax.plot([rx], [0], marker="^", color=INK, ms=7, clip_on=False, zorder=5)

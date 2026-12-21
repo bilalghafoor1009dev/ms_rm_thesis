@@ -63,3 +63,22 @@ def test_breakeven_hit_ratio_without_crossing():
 def test_breakeven_accuracy_ratio():
     assert breakeven_accuracy_ratio(0.02, 0.04) == pytest.approx(0.5)
     assert math.isnan(breakeven_accuracy_ratio(0.02, 0.0))
+
+
+def test_write_premium_only_scales_missed_tokens():
+    from cor.costs import cost_with_cache
+    p = {"hit": 0.1, "miss": 2.0, "output": 10.0}
+    base = cost_with_cache(1e6, 1e6, 1e6, p)
+    assert cost_with_cache(1e6, 1e6, 1e6, {**p, "write": 1.25}) - base == pytest.approx(0.25 * 2.0)
+
+
+def test_breakeven_with_write_premium_matches_cost_equality():
+    from cor.costs import breakeven_hit_ratio, normalized_cost
+    ref = {"hit": 900.0, "miss": 100.0, "out": 10.0}
+    alt = {"hit": 0.0, "miss": 300.0, "out": 10.0}
+    for w in (1.0, 1.25, 2.0):
+        r = breakeven_hit_ratio(ref, alt, 4.0, w)
+        c_ref = ref["hit"] * r + w * ref["miss"] + 4.0 * ref["out"]
+        c_alt = alt["hit"] * r + w * alt["miss"] + 4.0 * alt["out"]
+        assert c_ref == pytest.approx(c_alt)
+    assert breakeven_hit_ratio(ref, alt, 4.0, 2.0) > breakeven_hit_ratio(ref, alt, 4.0, 1.0)

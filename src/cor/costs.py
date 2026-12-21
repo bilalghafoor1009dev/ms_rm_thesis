@@ -24,7 +24,10 @@ def validate_prices(p):
 
 
 def cost_with_cache(hit, miss, out, p):
-    return (hit * p["hit"] + miss * p["miss"] + out * p["output"]) / 1e6
+    """p may carry "write": a multiplier on the miss price for tokens written to the cache
+    (1.25 = Anthropic 5-minute cache). Every missed prompt token is assumed to be written,
+    which is what happens when the cache breakpoint is placed at the end of each prompt."""
+    return (hit * p["hit"] + miss * p["miss"] * p.get("write", 1.0) + out * p["output"]) / 1e6
 
 
 def cost_without_cache(hit, miss, out, p):
@@ -36,16 +39,17 @@ def normalized_cost(hit, miss, out, r_hit, r_out):
     return (hit * r_hit + miss + out * r_out) / 1e6
 
 
-def breakeven_hit_ratio(ref, alt, r_out):
+def breakeven_hit_ratio(ref, alt, r_out, write=1.0):
     """r_hit* at which ref and alt cost the same per question (ref, alt: dicts hit/miss/out).
 
     ref is cheaper iff r_hit < r* when ref has more hit tokens than alt (the usual case for
-    full_history). Returns None when the lines never cross (equal hit tokens), and the raw
+    full_history). write = cache-write multiplier on missed tokens (1 = none, as at DeepSeek).
+    Returns None when the lines never cross (equal hit tokens), and the raw
     value otherwise (may be outside [0, 1]: then one strategy wins at every valid ratio)."""
     dh = ref["hit"] - alt["hit"]
     if dh == 0:
         return None
-    return (alt["miss"] - ref["miss"] + (alt["out"] - ref["out"]) * r_out) / dh
+    return (write * (alt["miss"] - ref["miss"]) + (alt["out"] - ref["out"]) * r_out) / dh
 
 
 def breakeven_accuracy_ratio(cost_ref, cost_alt):

@@ -13,6 +13,7 @@
 | v4_flash_offpeak_official_nov2026 | 0.003 |   0.15 |     0.6  |  0.02   |  4      |
 | v4_pro_peak_official_nov2026      | 0.044 |   1.32 |     3.96 |  0.0333 |  3      |
 | v4_pro_offpeak_official_nov2026   | 0.022 |   0.66 |     1.98 |  0.0333 |  3      |
+| v4_flash_launch_official_apr2026  | 0.028 |   0.14 |     0.28 |  0.2    |  2      |
 | illustrative_hit_50pct            | 0.5   |   1    |     4    |  0.5    |  4      |
 | no_cache_discount                 | 0.28  |   0.28 |     0.42 |  1      |  1.5    |
 
@@ -102,6 +103,18 @@
 | rolling_window   |       0.2396 |     0.2396 |         0.2535 |                      0.2398 |
 | running_summary  |       0.3112 |     0.3113 |         0.3113 |                      0.3116 |
 
+**v4_flash_launch_official_apr2026**
+
+| strategy         |   optimistic |   baseline |   conservative |   legacy_original_simclient |
+|:-----------------|-------------:|-----------:|---------------:|----------------------------:|
+| bm25             |       0.0448 |     0.046  |         0.0465 |                      0.046  |
+| dense            |       0.0287 |     0.0292 |         0.0293 |                      0.0292 |
+| full_history     |       0.0881 |     0.0881 |         0.1273 |                      0.0881 |
+| hybrid           |       0.0416 |     0.0427 |         0.043  |                      0.0427 |
+| periodic_summary |       0.0425 |     0.0425 |         0.0548 |                      0.0425 |
+| rolling_window   |       0.0508 |     0.0508 |         0.0532 |                      0.0508 |
+| running_summary  |       0.0587 |     0.0587 |         0.0587 |                      0.0587 |
+
 **illustrative_hit_50pct**
 
 | strategy         |   optimistic |   baseline |   conservative |   legacy_original_simclient |
@@ -162,27 +175,27 @@ full_history is cheaper per question than the alternative iff r_hit < r_hit*. 'n
 
 full_history is cheaper iff its hit rate exceeds this value. 'unreachable' = would need > 100%.
 
-| scenario                  |   config_yaml | illustrative_hit_50pct   | no_cache_discount   | ref_hit_10pct_unverified   | ref_v3_early2025_unverified   |   v4_flash_offpeak_official_nov2026 |   v4_flash_peak_official_nov2026 |   v4_pro_offpeak_official_nov2026 |   v4_pro_peak_official_nov2026 |
-|:--------------------------|--------------:|:-------------------------|:--------------------|:---------------------------|:------------------------------|------------------------------------:|---------------------------------:|----------------------------------:|-------------------------------:|
-| optimistic                |        0.9462 | unreachable (1.852)      | n/a (no crossing)   | unreachable (1.030)        | unreachable (1.251)           |                              0.9462 |                           0.9462 |                            0.9592 |                         0.9592 |
-| baseline                  |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
-| conservative              |        0.9441 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9441 |                           0.9441 |                            0.9571 |                         0.9571 |
-| test_build_lag_only       |        0.9442 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9442 |                           0.9442 |                            0.9573 |                         0.9573 |
-| test_message_boundary     |        0.9431 | unreachable (1.848)      | n/a (no crossing)   | unreachable (1.027)        | unreachable (1.248)           |                              0.9431 |                           0.9431 |                            0.9561 |                         0.9561 |
-| test_request_prefix       |        0.9431 | unreachable (1.848)      | n/a (no crossing)   | unreachable (1.027)        | unreachable (1.248)           |                              0.9431 |                           0.9431 |                            0.9561 |                         0.9561 |
-| test_block_256            |        0.9439 | unreachable (1.849)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9439 |                           0.9439 |                            0.957  |                         0.957  |
-| test_global_scope         |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
-| legacy_original_simclient |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
+| scenario                  |   config_yaml | illustrative_hit_50pct   | no_cache_discount   | ref_hit_10pct_unverified   | ref_v3_early2025_unverified   | v4_flash_launch_official_apr2026   |   v4_flash_offpeak_official_nov2026 |   v4_flash_peak_official_nov2026 |   v4_pro_offpeak_official_nov2026 |   v4_pro_peak_official_nov2026 |
+|:--------------------------|--------------:|:-------------------------|:--------------------|:---------------------------|:------------------------------|:-----------------------------------|------------------------------------:|---------------------------------:|----------------------------------:|-------------------------------:|
+| optimistic                |        0.9462 | unreachable (1.852)      | n/a (no crossing)   | unreachable (1.030)        | unreachable (1.251)           | unreachable (1.158)                |                              0.9462 |                           0.9462 |                            0.9592 |                         0.9592 |
+| baseline                  |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.157)                |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
+| conservative              |        0.9441 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.156)                |                              0.9441 |                           0.9441 |                            0.9571 |                         0.9571 |
+| test_build_lag_only       |        0.9442 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.156)                |                              0.9442 |                           0.9442 |                            0.9573 |                         0.9573 |
+| test_message_boundary     |        0.9431 | unreachable (1.848)      | n/a (no crossing)   | unreachable (1.027)        | unreachable (1.248)           | unreachable (1.155)                |                              0.9431 |                           0.9431 |                            0.9561 |                         0.9561 |
+| test_request_prefix       |        0.9431 | unreachable (1.848)      | n/a (no crossing)   | unreachable (1.027)        | unreachable (1.248)           | unreachable (1.155)                |                              0.9431 |                           0.9431 |                            0.9561 |                         0.9561 |
+| test_block_256            |        0.9439 | unreachable (1.849)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.156)                |                              0.9439 |                           0.9439 |                            0.957  |                         0.957  |
+| test_global_scope         |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.157)                |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
+| legacy_original_simclient |        0.9446 | unreachable (1.850)      | n/a (no crossing)   | unreachable (1.028)        | unreachable (1.249)           | unreachable (1.157)                |                              0.9446 |                           0.9446 |                            0.9576 |                         0.9576 |
 
 ## Break-even best-effort lookup failure rate p* (baseline matching)
 
 full_history is cheaper iff the share of failed cache lookups is below p*. 'never' = full_history loses even with a perfect cache.
 
-| alt              |   config_yaml | illustrative_hit_50pct   | no_cache_discount   | ref_hit_10pct_unverified   | ref_v3_early2025_unverified   |   v4_flash_offpeak_official_nov2026 |   v4_flash_peak_official_nov2026 |   v4_pro_offpeak_official_nov2026 |   v4_pro_peak_official_nov2026 |
-|:-----------------|--------------:|:-------------------------|:--------------------|:---------------------------|:------------------------------|------------------------------------:|---------------------------------:|----------------------------------:|-------------------------------:|
-| bm25             |        0.0633 | never (-0.836)           | n/a (no crossing)   | never (-0.020)             | never (-0.239)                |                              0.0633 |                           0.0633 |                            0.0503 |                         0.0503 |
-| dense            |        0.0158 | never (-0.929)           | n/a (no crossing)   | never (-0.072)             | never (-0.302)                |                              0.0158 |                           0.0158 |                            0.0022 |                         0.0022 |
-| hybrid           |        0.054  | never (-0.854)           | n/a (no crossing)   | never (-0.030)             | never (-0.252)                |                              0.054  |                           0.054  |                            0.0409 |                         0.0409 |
-| periodic_summary |        0.0484 | never (-0.865)           | n/a (no crossing)   | never (-0.047)             | never (-0.259)                |                              0.0484 |                           0.0484 |                            0.0311 |                         0.0311 |
-| rolling_window   |        0.0763 | never (-0.810)           | n/a (no crossing)   | never (-0.006)             | never (-0.222)                |                              0.0763 |                           0.0763 |                            0.0636 |                         0.0636 |
-| running_summary  |        0.138  | never (-0.690)           | n/a (no crossing)   | 0.0095                     | never (-0.139)                |                              0.138  |                           0.138  |                            0.1068 |                         0.1068 |
+| alt              |   config_yaml | illustrative_hit_50pct   | no_cache_discount   | ref_hit_10pct_unverified   | ref_v3_early2025_unverified   | v4_flash_launch_official_apr2026   |   v4_flash_offpeak_official_nov2026 |   v4_flash_peak_official_nov2026 |   v4_pro_offpeak_official_nov2026 |   v4_pro_peak_official_nov2026 |
+|:-----------------|--------------:|:-------------------------|:--------------------|:---------------------------|:------------------------------|:-----------------------------------|------------------------------------:|---------------------------------:|----------------------------------:|-------------------------------:|
+| bm25             |        0.0633 | never (-0.836)           | n/a (no crossing)   | never (-0.020)             | never (-0.239)                | never (-0.148)                     |                              0.0633 |                           0.0633 |                            0.0503 |                         0.0503 |
+| dense            |        0.0158 | never (-0.929)           | n/a (no crossing)   | never (-0.072)             | never (-0.302)                | never (-0.206)                     |                              0.0158 |                           0.0158 |                            0.0022 |                         0.0022 |
+| hybrid           |        0.054  | never (-0.854)           | n/a (no crossing)   | never (-0.030)             | never (-0.252)                | never (-0.159)                     |                              0.054  |                           0.054  |                            0.0409 |                         0.0409 |
+| periodic_summary |        0.0484 | never (-0.865)           | n/a (no crossing)   | never (-0.047)             | never (-0.259)                | never (-0.176)                     |                              0.0484 |                           0.0484 |                            0.0311 |                         0.0311 |
+| rolling_window   |        0.0763 | never (-0.810)           | n/a (no crossing)   | never (-0.006)             | never (-0.222)                | never (-0.132)                     |                              0.0763 |                           0.0763 |                            0.0636 |                         0.0636 |
+| running_summary  |        0.138  | never (-0.690)           | n/a (no crossing)   | 0.0095                     | never (-0.139)                | never (-0.103)                     |                              0.138  |                           0.138  |                            0.1068 |                         0.1068 |

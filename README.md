@@ -1,22 +1,33 @@
 # The Cost of Remembering
 
-**Cost-aware evaluation of memory strategies for long-horizon LLM agents**
+**How prompt-cache billing changes the cost ranking of memory strategies in LLM agents**
 
-MSCS thesis experiment code · Bilal Ghafoor · UET Lahore
+Code, data pipeline and results for an MSCS thesis study by Bilal Ghafoor, University of
+Engineering and Technology (UET), Lahore.
 
 LLM agents resend their growing conversation history on every call. Memory strategies such as
-truncation, summarisation and retrieval are usually judged by how many *tokens* they save — but
-providers bill in *dollars*, and cached input tokens cost a small fraction of uncached ones. This
-repository measures seven memory strategies on the LongMemEval benchmark under DeepSeek's real
-prompt-cache billing, using **cost per correct answer** as the primary metric.
+sliding windows, summarisation and retrieval are usually judged by how many *tokens* they save,
+but providers bill in *dollars*, and with prompt caching a reused prompt prefix costs a small
+fraction of new input. This repository replays seven memory strategies over 120 multi-session
+histories from the LongMemEval benchmark and estimates what each would cost under DeepSeek's
+prefix caching, other price levels and the billing models of four providers.
 
-> **Headline (simulated, free dry run):** full history sends 5–13× more input tokens than any other
-> strategy, yet with prefix caching it is the *cheapest* per question — and without caching it is
-> the most expensive. Token savings and dollar savings point in opposite directions.
->
-> **Caveat (offline validation):** this ranking depends on partial-prefix caching and on the
-> hit/miss price ratio; it reverses under the conservative cache scenario and at a 1:10 price ratio.
-> See [Offline validation](#offline-validation-no-api-budget) and `reports/offline_readiness.md`.
+> **Status: simulation study.** All costs come from a token-exact simulation of prefix caching,
+> not from measured bills, and no answer accuracy is measured yet. Model replies in the simulator
+> are placeholders. See [What is and isn't measured](#what-is-and-isnt-measured).
+
+### Main findings (simulated)
+
+- At DeepSeek's current prices (a cached token costs 2% of an uncached one), full history sends
+  6–13× more tokens than any other strategy yet is the **cheapest** per conversation
+  (US$0.027) when the cache persists between sessions.
+- That advantage is fragile. It is lost when more than about 1.6% of cache lookups fail, when the
+  hit/miss price ratio is above about 3.5%, or when every session starts with a cold cache.
+- At DeepSeek's earlier launch price, and under the Anthropic, OpenAI and Google billing models,
+  full history is never the cheapest strategy.
+- A sliding window that moves only every five sessions roughly halves the window's cost.
+- Only full history keeps the answer in the prompt for every question. Retrieval keeps it for
+  68–78% of questions and an 8,000-token sliding window for 6% (evidence check below).
 
 ---
 
@@ -25,18 +36,22 @@ prompt-cache billing, using **cost per correct answer** as the primary metric.
 - [Research question](#research-question)
 - [The seven strategies](#the-seven-strategies)
 - [How the experiment works](#how-the-experiment-works)
+- [Getting the data](#getting-the-data)
 - [Quick start (free, ~1 minute)](#quick-start-free-1-minute)
+- [Reproducing the paper's results (free)](#reproducing-the-papers-results-free)
 - [Offline validation (no API budget)](#offline-validation-no-api-budget)
 - [Full pipeline](#full-pipeline)
 - [Budget](#budget)
 - [Outputs](#outputs)
 - [Simulator results](#simulator-results)
+- [What is and isn't measured](#what-is-and-isnt-measured)
 - [Design decisions](#design-decisions)
 - [Repository layout](#repository-layout)
 - [Configuration](#configuration)
 - [Reproducibility](#reproducibility)
 - [Limitations](#limitations)
 - [Data and citation](#data-and-citation)
+- [Licence](#licence)
 
 ---
 
@@ -95,6 +110,39 @@ Answers are graded by LongMemEval's official GPT-4o judge, with a 10% hand-check
 
 ---
 
+## Getting the data
+
+The benchmark data is **not** included in this repository. It is the cleaned LongMemEval_S
+release by Wu et al., published on Hugging Face as
+[`xiaowu0162/longmemeval-cleaned`](https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned)
+(about 280 MB).
+
+**Automatic (recommended):**
+
+```bash
+python scripts/prepare_data.py
+```
+
+This downloads `longmemeval_s_cleaned.json` into `data/`, prints dataset statistics and checks
+the committed sample in `data/sample_ids.json`.
+
+**Manual:** download `longmemeval_s_cleaned.json` from the Hugging Face page above and save it as
+`data/longmemeval_s_cleaned.json`. With the Hugging Face CLI:
+
+```bash
+huggingface-cli download xiaowu0162/longmemeval-cleaned longmemeval_s_cleaned.json \
+  --repo-type dataset --local-dir data
+```
+
+The first run also downloads the DeepSeek tokenizer (`deepseek-ai/DeepSeek-V3`, a few MB) and,
+for dense and hybrid retrieval, the local embedding model `BAAI/bge-small-en-v1.5` (about 130 MB).
+Both are cached after the first use. No API key is needed for any of the free steps.
+
+The 120 main questions (20 per question type) and 10 pilot questions were drawn once with seed
+2026. Their IDs are committed in `data/sample_ids.json`, so everyone uses the same sample.
+
+---
+
 ## Quick start (free, ~1 minute)
 
 Requires Python 3.11+ (tested on 3.13.2, macOS Intel). No API key and no GPU needed.
@@ -114,6 +162,40 @@ python scripts/analyze.py --out experiments/demo --fake-labels
 `--mode sim` uses a built-in simulator that reproduces DeepSeek's prefix caching locally, so the
 whole pipeline runs for free. `--fake-labels` stands in for the judge; **ignore accuracy** in
 simulator output — only cost and cache figures are meaningful.
+
+---
+
+## Reproducing the paper's results (free)
+
+All results reported in the paper are in `reports/offline7/` and can be regenerated without any
+API key. After [getting the data](#getting-the-data) and
+`pip install -r requirements.txt -r requirements-dev.txt`:
+
+```bash
+pytest                                                   # 99 unit tests
+python scripts/audit_inputs.py                           # sample, chronology and input audits
+python scripts/embed_turns.py --sample main              # once, for dense / hybrid (~2 h on a laptop CPU)
+python scripts/simulate_scenarios.py --sample main       # main design: cache scenarios
+python scripts/simulate_turn_level.py --sample main      # one call per user turn, warm and cold cache
+python scripts/cost_sensitivity.py --sample main         # price presets, ratio grid, break-even thresholds
+python scripts/provider_pricing.py --report-dir reports/offline7/providers --turnlevel \
+  reports/offline7/turnlevel_main                        # re-price for Anthropic, OpenAI, Google, DeepSeek
+python scripts/evidence_check.py --sample main           # is the answer still in the prompt? (no model)
+```
+
+| Folder in `reports/offline7/` | Contents |
+| --- | --- |
+| `main/` | Main design: cost, cache-hit rate and break-even thresholds per strategy and cache scenario |
+| `turnlevel_main/` | One call per user turn, with a warm cache and with a cold cache at each session |
+| `sensitivity/` | Summary length 500 / 1,500 tokens, window 4,000 / 16,000 tokens |
+| `variants/` | Cache-friendly layouts: window moved every 5 sessions, retrieved turns placed last |
+| `providers/` | Prices and cache-write premiums of four providers (`config/provider_prices.yaml`) |
+| `evidence/` | Share of questions whose evidence turns are still in the answer-time prompt |
+| `audit/` | Sample integrity, chronology and comparability checks |
+
+Every file whose numbers come from the simulator is labelled `SIMULATED`. The paper itself is
+built from these reports by `docs/paper/build.js` (see `docs/paper/README.md`); the paper text is
+not included in this repository.
 
 ---
 
@@ -297,7 +379,7 @@ Each run folder `experiments/<name>/` contains:
 
 Free simulation: 120 main questions × 7 strategies, simulated prefix caching, baseline cache
 scenario (`reports/offline7/main/scenario_summary_SIMULATED.csv`). These are the results reported
-in the thesis paper (`docs/`). Prices: DeepSeek V4.1-Flash off-peak list price (US$0.003 hit /
+in the paper. Prices: DeepSeek V4.1-Flash off-peak list price (US$0.003 hit /
 0.15 miss / 0.60 output per 1M tokens, api-docs.deepseek.com, checked 2026-11-27). No accuracy is measured here.
 
 | Strategy | Input tokens / question | Cache hit rate | Cost with cache (US$) | Cost without cache (US$) |
@@ -319,7 +401,21 @@ Measured dataset size: ~48.8 sessions and ~105,000 history tokens per question (
 questions).
 
 **Sensitivity checks (120 questions):** summary length 500 / 1,500 tokens and window size 4,000 / 16,000
-tokens, configs in `config/sensitivity/`, results in `reports/offline7/sensitivity/` (paper Section 4.9).
+tokens, configs in `config/sensitivity/`, results in `reports/offline7/sensitivity/` (paper Section 4.11).
+
+---
+
+## What is and isn't measured
+
+| Measured exactly | Simulated | Not measured |
+| --- | --- | --- |
+| Tokens each strategy sends (DeepSeek tokenizer and chat template) | Cache hits and misses (64-token prefix blocks, with conservative / baseline / optimistic assumptions) | Answer accuracy |
+| Whether the evidence turns are still in the prompt | Cost under each provider's prices | Real provider bills and cache behaviour |
+
+The scripts for a real run (`--mode real`), the free-tier accuracy run and the LongMemEval judge
+are included and tested, but have not been run for the paper. Because the strategies differ in
+accuracy, **no strategy is recommended overall**: the paper reports the accuracy ratio each
+strategy would need to win on cost per correct answer.
 
 ---
 
@@ -396,7 +492,7 @@ All settings live in `config/config.yaml`:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `model` | `deepseek-chat` | DeepSeek model name — verify before paid runs |
+| `model` | `deepseek-chat` | DeepSeek model name. DeepSeek retired `deepseek-chat` in July 2026; set the current name (e.g. `deepseek-flash`) before any real run |
 | `prices_per_million` | hit 0.003, miss 0.15, output 0.60 | US$ per 1M tokens (DeepSeek V4.1-Flash off-peak, checked 2026-11-27) |
 | `tokenizer` | `deepseek-ai/DeepSeek-V3` | Used only for window and summary limits |
 | `seed` | 2026 | Sampling seed |
@@ -432,7 +528,8 @@ python scripts/run.py --mode sim --sample pilot --out experiments/window_4000 \
 
 ## Limitations
 
-- One provider and model: results reflect DeepSeek's prices and cache policy.
+- Costs are simulated. The cache model follows DeepSeek's documented prefix caching; other providers are re-priced from the same token counts, not simulated with their own cache rules.
+- No accuracy is measured; the evidence check gives only an upper bound and cannot judge summaries.
 - One benchmark (LongMemEval_S, ~105k tokens per question).
 - Replayed sessions, not a live agent with tools.
 - Provider caching is best-effort; hit rates may vary between runs.
@@ -449,6 +546,19 @@ Interactive Memory* (ICLR 2025). Data: the cleaned LongMemEval_S release on Hugg
 (`xiaowu0162/longmemeval-cleaned`). Judge: the official `evaluate_qa.py` from
 [github.com/xiaowu0162/LongMemEval](https://github.com/xiaowu0162/LongMemEval).
 
+If you use this code, please cite it (see `CITATION.cff`):
+
+```
+Bilal Ghafoor. The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of
+Memory Strategies in LLM Agents. MSCS thesis code, UET Lahore, 2026.
+https://github.com/bilalghafoor1009dev/ms_rm_thesis
+```
+
+## Licence
+
+The code is released under the [MIT Licence](LICENSE). The LongMemEval data is not part of this
+repository and keeps its own licence; see the dataset page.
+
 ---
 
-**Author:** Bilal Ghafoor — MSCS, University of Engineering and Technology (UET), Lahore.
+**Author:** Bilal Ghafoor (bilalghafoor1010@gmail.com), MSCS, University of Engineering and Technology (UET), Lahore.

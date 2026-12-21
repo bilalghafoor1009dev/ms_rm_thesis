@@ -128,7 +128,7 @@ def audit_strategy_inputs(q, cfg, tc, strategies=None, window_tokens=False):
             seen = {int(m) for m in HEADER_RE.findall(ctx)}
             if seen and max(seen) > i + 1:
                 future.append(i + 1)
-            if name == "rolling_window":
+            if name in ("rolling_window", "rolling_window_periodic"):
                 last = sessions[i].turns[-1] if sessions[i].turns else None
                 ok = last is None or ctx.rstrip().endswith(turn_line(last).rstrip())
                 if window_tokens:
@@ -138,7 +138,8 @@ def audit_strategy_inputs(q, cfg, tc, strategies=None, window_tokens=False):
             if not ok:
                 missing_current.append(i + 1)
             if getattr(strat, "is_retrieval", False):    # bm25, dense, hybrid
-                past = ctx.split("\n\nCurrent session:\n", 1)[0]
+                past = ctx.split("Relevant past excerpts:\n", 1)[-1]   # works for both layouts
+                past = past.split("\n\nCurrent session:\n", 1)[0]
                 if any(int(m) >= i + 1 for m in HEADER_RE.findall(past)):
                     bm25_leak.append(i + 1)
             stub("continuation", continuation_messages(nonce, ctx))

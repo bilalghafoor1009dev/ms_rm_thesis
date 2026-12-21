@@ -84,6 +84,49 @@ class RollingWindow(Strategy):
         return self._window(len(self.sessions) - 1)
 
 
+class PeriodicWindow(RollingWindow):
+    """Cache-friendly sliding window: the window's starting point moves only every
+    `every_sessions` sessions. At a move, the start is set exactly as the ordinary sliding window
+    would set it (the most recent `window_tokens`); until the next move, newer turns are appended
+    after it, so the start of the prompt stays the same for a whole period. The context therefore
+    grows beyond `window_tokens` between two moves, as periodic summarisation does."""
+    name = "rolling_window_periodic"
+
+    def reset(self, sessions):
+        super().reset(sessions)
+        self.anchor = None                      # (session list index, turn index) where the window starts
+        self.moved_at = None                    # session index of the last move
+
+    def _every(self):
+        return max(1, int(self.cfg.get("every_sessions", 5)))
+
+    def _first_kept(self, upto):                # start of the ordinary window ending at session `upto`
+        budget = self.cfg.get("window_tokens", 8000)
+        start, used = (upto, len(self.sessions[upto].turns)), 0
+        for si in range(upto, -1, -1):
+            turns = self.sessions[si].turns
+            for ti in range(len(turns) - 1, -1, -1):
+                n = self.tc.count(turns[ti].content) + 3
+                if used + n > budget and used > 0:
+                    return start
+                start, used = (si, ti), used + n
+        return start
+
+    def _context(self, upto):
+        if self.moved_at is None or upto - self.moved_at >= self._every():
+            self.anchor, self.moved_at = self._first_kept(upto), upto
+        si, ti = self.anchor
+        groups = [(self.sessions[si], self.sessions[si].turns[ti:])]
+        groups += [(s, list(s.turns)) for s in self.sessions[si + 1: upto + 1]]
+        return render_turn_groups([g for g in groups if g[1]])
+
+    def context_for_session(self, i):
+        return self._context(i)
+
+    def context_for_question(self, question):
+        return self._context(len(self.sessions) - 1)
+
+
 class RunningSummary(Strategy):
     """Incremental summarisation: summary of earlier sessions (rewritten after every session)
     + the current session."""
@@ -178,8 +221,12 @@ class _Retrieval(Strategy):
                 groups.append((s, [t]))
         return render_turn_groups(groups)
 
+    tail = False                                # True: current session first, retrieved turns last
+
     def context_for_session(self, i):
         past = self._retrieve(self.rendered[i], before_session=i, session=i)
+        if self.tail:                           # the stable part (current session) leads the prompt
+            return f"Current session:\n{self.rendered[i]}\n\nRelevant past excerpts:\n{past}"
         return f"Relevant past excerpts:\n{past}\n\nCurrent session:\n{self.rendered[i]}"
 
     def context_for_question(self, question):
@@ -267,13 +314,37 @@ class HybridRetrieval(_BM25Mixin, _DenseMixin, _Retrieval):
                          self.cfg.get("rrf_k", 60))
 
 
+class BM25Tail(BM25Retrieval):
+    """BM25 retrieval with the cache-friendly layout (retrieved turns after the current session)."""
+    name, tail = "bm25_tail", True
+
+
+class DenseTail(DenseRetrieval):
+    """Dense retrieval with the cache-friendly layout."""
+    name, tail = "dense_tail", True
+
+
+class HybridTail(HybridRetrieval):
+    """Hybrid retrieval with the cache-friendly layout."""
+    name, tail = "hybrid_tail", True
+
+
 REGISTRY = {c.name: c for c in (FullHistory, RollingWindow, RunningSummary, PeriodicSummary,
                                 BM25Retrieval, DenseRetrieval, HybridRetrieval)}
+# cache-friendly layout variants (reviewer request): same text as their base strategy, reordered
+# or moved less often so that the start of the prompt stays stable. Kept out of the default list
+# so that the seven-strategy runs are unchanged; select them with --strategies.
+VARIANTS = {c.name: c for c in (PeriodicWindow, BM25Tail, DenseTail, HybridTail)}
+ALL_STRATEGIES = {**REGISTRY, **VARIANTS}
 SUMMARY_STRATEGIES = ("running_summary", "periodic_summary")
 
 
 def make_strategy(name, cfg, tc):
-    strat = REGISTRY[name](cfg["strategies"].get(name, {}) or {}, tc)
+    params = cfg["strategies"].get(name)
+    if params is None and name in VARIANTS:     # a variant uses its base strategy's settings
+        base = {"rolling_window_periodic": "rolling_window"}.get(name, name.replace("_tail", ""))
+        params = cfg["strategies"].get(base, {})
+    strat = ALL_STRATEGIES[name](params or {}, tc)
     if getattr(strat, "needs_embedder", False):
         strat.embedder = get_embedder(cfg.get("embedding"), cfg.get("_root", "."))
     return strat
