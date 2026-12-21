@@ -622,7 +622,7 @@ add(h1("3. Methodology"), h2("3.1 Research design"),
     `**Unit tests.** ${TESTS} automated tests cover the cache simulator, the cost formulas, chronology and leak detection, sample integrity, token accounting, all seven strategies and the four layout variants.`,
   ].map(bullet),
   h2("3.11 Tools and reproducibility"),
-  p("The pipeline is written in Python. It records its full configuration, code version and input hashes with every run, and it can be resumed after an interruption. Every number in Section 4 can be reproduced without an API key, and the details and commands are in Appendix A (Table 16)."));
+  p("The pipeline is written in Python. It records its full configuration, code version and input hashes with every run, and it can be resumed after an interruption. Every number in Section 4 can be reproduced without an API key. The code, configuration files and simulated results are publicly available at https://github.com/bilalghafoor1009dev/ms_rm_thesis under the MIT licence, and the details and commands are in Appendix A (Table 16)."));
 
 // 4 results
 const rows6 = order.map((s) => [NAME[s], int(B[s].input), pct(B[s].hit_rate), `${x(B[s].cost, 4)} (${x(B[s].lo, 4)}–${x(B[s].hi, 4)})`, x(B[s].nocache, 4)]);
@@ -792,15 +792,16 @@ add(h1("References"), ...CITED.map((k, i) => new Paragraph({ children: [new Text
 
 // appendix A
 add(h1("Appendix A. Reproducibility"),
-  p("All results can be reproduced without an API key. The code is available from the author on request and will be made public on publication."),
+  p("All results can be reproduced without an API key. The code, configuration files and all simulated results are available at https://github.com/bilalghafoor1009dev/ms_rm_thesis (MIT licence). The LongMemEval_S data is not redistributed there; the repository explains how to download it from Hugging Face."),
   tcap("Reproducibility details"),
   table(["Item", "Value"], [
+    ["Code repository", "https://github.com/bilalghafoor1009dev/ms_rm_thesis"],
     ["Sample file SHA-256", aud.sample_file_sha256],
     ["Dataset SHA-256", aud.dataset_sha256],
     ["Sampling seed", "2026"],
     ["Tokenizer", "deepseek-ai/DeepSeek-V3 (local copy, exact chat template)"],
     ["Embedding model", "BAAI/bge-small-en-v1.5, run locally with ONNX"],
-    ["Simulated outputs", TQ < nq ? "reports/offline7/main/, reports/offline7/audit/, reports/offline7/turnlevel/" : "reports/offline7/main/, reports/offline7/audit/, reports/offline7/turnlevel_main/"],
+    ["Simulated outputs", TQ < nq ? "reports/offline7/main/, reports/offline7/audit/, reports/offline7/turnlevel/" : "reports/offline7/main/, reports/offline7/audit/, reports/offline7/turnlevel_main/, reports/offline7/sensitivity/, reports/offline7/variants/, reports/offline7/providers/, reports/offline7/evidence/"],
     ["Automated tests", `${TESTS} passed`],
   ], [2600, 6426], { leftAll: true }),
   p("Commands, run from the repository root:", { keepNext: true }),
@@ -811,6 +812,8 @@ add(h1("Appendix A. Reproducibility"),
     TQ < nq ? "python scripts/simulate_turn_level.py --sample pilot" : "python scripts/simulate_turn_level.py --sample main --report-dir reports/offline7/turnlevel_main",
     "# sensitivity (Section 4.11); likewise summary_1500, window_4000, window_16000",
     "python scripts/simulate_scenarios.py --sample main --config config/sensitivity/summary_500.yaml --strategies periodic_summary running_summary --out experiments/sens_summary_500 --report-dir reports/offline7/sensitivity/summary_500",
+    "python scripts/provider_pricing.py --report-dir reports/offline7/providers --turnlevel reports/offline7/turnlevel_main",
+    "python scripts/evidence_check.py --sample main",
     "python -m pytest"].map((c) => new Paragraph({ children: [new TextRun({ text: IEEE ? ieeeRefs(c) : c, font: "Courier New", size: IEEE ? 13 : 18 })], spacing: { after: IEEE ? 20 : 40 } })));
 
 // appendix B
