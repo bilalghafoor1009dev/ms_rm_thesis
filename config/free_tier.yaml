@@ -54,4 +54,5 @@ sim:
 # ---- Judge (official LongMemEval prompts, this model instead of GPT-4o) ----
 judge:
   # model / base_url / api_key_env default to the ones above; override here to use another judge
+  model: gemini-3.1-flash-lite      # separate free daily cap (500/day per model); no thinking tokens, so max_tokens 10 works
   max_tokens: 10                     # official value; raise it if the judge model returns empty text

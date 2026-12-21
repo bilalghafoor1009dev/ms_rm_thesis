@@ -31,8 +31,7 @@ def main():
         ans = pd.read_json(out / "answers.jsonl", lines=True).drop_duplicates(["qid", "strategy", "run"])
         df = ans.merge(load_labels(out, ans, False, cfg["seed"]), on=["qid", "strategy", "run"])
         gold = {q["question_id"]: q for q in load_dataset(Path(cfg["_root"]) / cfg["data_file"])}
-        df = df.groupby("question_type", group_keys=False).apply(
-            lambda g: g.sample(frac=args.frac, random_state=cfg["seed"]))
+        df = df.groupby("question_type").sample(frac=args.frac, random_state=cfg["seed"])
         df["question"] = df.qid.map(lambda k: gold[k]["question"])
         df["gold_answer"] = df.qid.map(lambda k: str(gold[k]["answer"]))
         df["judge_correct"] = df.correct.astype(int)
