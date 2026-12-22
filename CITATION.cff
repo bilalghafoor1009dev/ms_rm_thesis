@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of Memory Strategies in LLM Agents"
+title: "The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of Memory Strategies in LLM Agents, a Simulation with Real-Endpoint Validation"
 type: software
 authors:
   - family-names: Ghafoor

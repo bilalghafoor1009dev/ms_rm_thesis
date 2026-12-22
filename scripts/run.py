@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--strategies", nargs="+", default=list(REGISTRY))
     ap.add_argument("--runs", type=int)
     ap.add_argument("--limit", type=int, help="only the first N questions (debugging)")
+    ap.add_argument("--per-type", type=int, help="only the first N questions of each question type (balanced subset)")
     ap.add_argument("--workers", type=int)
     ap.add_argument("--yes", action="store_true", help="skip the confirmation prompt in real mode")
     ap.add_argument("--accuracy-only", action="store_true",
@@ -58,6 +59,9 @@ def main():
 
     data = {q["question_id"]: q for q in load_dataset(root / cfg["data_file"])}
     ids = json.loads((root / cfg["sample_file"]).read_text(encoding="utf-8"))[args.sample]
+    if args.per_type:   # sample order within each type is already random (fixed seed), so take the first N
+        seen = {}
+        ids = [i for i in ids if seen.setdefault(data[i]["question_type"], []).append(i) or len(seen[data[i]["question_type"]]) <= args.per_type]
     if args.limit:
         ids = ids[: args.limit]
     runs = args.runs or cfg["runs"]

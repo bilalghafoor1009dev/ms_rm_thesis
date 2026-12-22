@@ -1,0 +1,58 @@
+{
+  "run": "experiments/nvidia_pilot",
+  "model": [
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+  ],
+  "cached_counts_multiple_of_64": 1.0,
+  "max_prompt_tokens": 109826,
+  "sim_file": "reports/offline7/pilot/unit_tokens_SIMULATED.csv",
+  "scenario": "baseline",
+  "prices": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "n_units": 46,
+  "n_questions": 10,
+  "n_questions_all_strategies": 4,
+  "real_calls": 2480,
+  "max_gap_s_by_strategy": {
+    "bm25": 2360.4542829990387,
+    "dense": 134.10461592674255,
+    "full_history": 138.45605182647705,
+    "hybrid": 1954.8052139282227,
+    "periodic_summary": 151.1130449771881,
+    "rolling_window": 136.5302929878235,
+    "running_summary": 133.8108410835266
+  },
+  "lost_max_gap_s_by_strategy": {
+    "bm25": 2360.4542829990387,
+    "dense": 134.10461592674255,
+    "full_history": 133.5681071281433,
+    "hybrid": 1954.8052139282227,
+    "periodic_summary": 151.1130449771881,
+    "rolling_window": 136.5302929878235,
+    "running_summary": 133.8108410835266
+  },
+  "expiry": {
+    "run": "experiments/nvidia_expiry",
+    "gaps_min": [
+      0.0,
+      5.0,
+      15.0,
+      30.0,
+      60.0,
+      120.0,
+      180.0
+    ],
+    "prompt_tokens": 25840,
+    "survived_max_min": 5.0,
+    "expired_min_min": 15.0,
+    "controls_all_hit": true,
+    "monotone": true
+  },
+  "repeat_run": "experiments/nvidia_smoke",
+  "repeat_units": 7,
+  "repeat_max_abs_diff_pp": 0.6656512147984128,
+  "judge": "gemini-3.1-flash-lite"
+}

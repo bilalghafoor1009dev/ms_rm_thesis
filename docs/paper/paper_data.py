@@ -18,6 +18,8 @@ sens = Path(sys.argv[6]) if len(sys.argv) > 6 else None   # optional: reports/of
 variants = Path(sys.argv[7]) if len(sys.argv) > 7 else None   # optional: reports/offline7/variants
 providers = Path(sys.argv[8]) if len(sys.argv) > 8 else None  # optional: reports/offline7/providers
 evid = Path(sys.argv[9]) if len(sys.argv) > 9 else None       # optional: reports/offline7/evidence
+accp = Path(sys.argv[10]) if len(sys.argv) > 10 else None     # optional: reports/offline7/accuracy_pilot_free
+nvv = Path(sys.argv[11]) if len(sys.argv) > 11 else None      # optional: reports/offline7/nvidia_validation
 fig_dir = out / "fig"
 fig_dir.mkdir(parents=True, exist_ok=True)
 
@@ -166,6 +168,33 @@ if evid and evid.exists():
                      "all": {s: float(r.all_turns_found_pct) for s, r in es.iterrows()},
                      "any": {s: float(r.any_turn_found_pct) for s, r in es.iterrows()},
                      "by_type": {qt: {s: float(v) for s, v in r.items()} for qt, r in et.iterrows()}}
+# free accuracy pilot: measured accuracy (free Gemini models) x simulated cost on the same questions
+N["acc_pilot"] = {}
+if accp and accp.exists():
+    am = json.loads((accp / "run_meta.json").read_text(encoding="utf-8"))
+    at = pd.read_csv(accp / "accuracy_cost_per_correct.csv").set_index("strategy")
+    aj = pd.read_csv(accp / "judged_answers.csv")
+    nonabs = aj[~aj.abstention]
+    N["acc_pilot"] = {"meta": am,
+                      "correct": {s: int(r.correct) for s, r in at.iterrows()},
+                      "n": {s: int(r.n) for s, r in at.iterrows()},
+                      "cost": {s: float(r.sim_cost_per_conv) for s, r in at.iterrows()},
+                      "cpc": {s: float(r.cost_per_correct) for s, r in at.iterrows()},
+                      "correct_nonabs": {s: int(g.correct.sum()) for s, g in nonabs.groupby("strategy")},
+                      "n_nonabs": int(nonabs.qid.nunique()),
+                      "temporal_correct": int(aj[aj.question_type == "temporal-reasoning"].correct.sum())}
+# real cache hits on NVIDIA's free endpoint vs the simulator, same units (free, measured)
+N["nv"] = {}
+if nvv and nvv.exists():
+    nm = json.loads((nvv / "run_meta.json").read_text(encoding="utf-8"))
+    ns = pd.read_csv(nvv / "real_vs_sim_summary.csv").set_index("strategy")
+    N["nv"] = {"meta": nm, "s": {k: {c: (None if pd.isna(v) else float(v)) for c, v in r.items()}
+                                 for k, r in ns.iterrows()}}
+    if (nvv / "accuracy.csv").exists():
+        na = pd.read_csv(nvv / "accuracy.csv").set_index("strategy")
+        N["nv"]["acc"] = {k: {"correct": int(r.correct), "n": int(r.n), "correct_abs": int(r.correct_abs)} for k, r in na.iterrows()}
+    if (nvv / "expiry.csv").exists():
+        N["nv"]["ex"] = pd.read_csv(nvv / "expiry.csv").to_dict("records")
 (out / "numbers.json").write_text(json.dumps(N, indent=1, default=str))
 
 # ---------------------------------------------------------------- figures

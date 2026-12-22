@@ -46,13 +46,15 @@ class DeepSeekClient:
 
         @retry(retry=retry_if_exception_type((APIConnectionError, APITimeoutError,
                                               InternalServerError, RateLimitError)),
-               wait=wait_exponential(min=2, max=60), stop=stop_after_attempt(6), reraise=True)
+               wait=wait_exponential(min=2, max=float(self.cfg.get("retry_max_wait", 60))),
+               stop=stop_after_attempt(int(self.cfg.get("retry_attempts", 6))), reraise=True)
         def _call():
             self._throttle()
             t0 = time.time()
             r = self.client.chat.completions.create(
                 model=self.cfg["model"], messages=messages,
-                temperature=self.cfg.get("temperature", 0), max_tokens=max_tokens)
+                temperature=self.cfg.get("temperature", 0), max_tokens=max_tokens,
+                extra_body=self.cfg.get("extra_body") or None)   # provider options, e.g. thinking off
             return r, time.time() - t0
 
         r, latency = _call()
