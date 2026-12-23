@@ -437,7 +437,7 @@ const SUBNOTE = SUBD.footnote || "";   // IEEE style: course details go in a fir
 const EMAIL = SUBD.email || "bilalghafoor1010@gmail.com";   // a submission copy may use another address
 // cover (IEEE: a title and author block above the two columns instead of a cover page)
 const TITLE = IEEE ? [
-  center("The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of Memory Strategies in LLM Agents, a Simulation with Real-Endpoint Validation", { size: 44, after: 240 }),
+  center("The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?", { size: 44, after: 240 }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 },
     children: [new TextRun({ text: "Bilal Ghafoor", size: 22 }), ...(SUBNOTE ? [new FootnoteReferenceRun(1)] : [])] }),
   center("Department of Computer Science", { size: 20, italic: true, after: 20 }),
@@ -448,9 +448,8 @@ if (!IEEE) add(center("University of Engineering and Technology (UET), Lahore", 
   center("Department of Computer Science", { size: 26, after: 600 }),
   center("MS Thesis Research Paper", { size: 24, after: 600 }),
   center("The Cost of Remembering:", { size: 44, bold: true, after: 240 }),
-  center("How Prompt-Cache Billing Changes the Cost Ranking", { size: 30, after: 40 }),
-  center("of Memory Strategies in LLM Agents,", { size: 30, after: 40 }),
-  center("a Simulation with Real-Endpoint Validation", { size: 30, after: 900 }),
+  center("When Does Full History Become the Cheapest", { size: 30, after: 40 }),
+  center("Memory Strategy for LLM Agents?", { size: 30, after: 900 }),
   center("Submitted by", { size: 24, after: 60 }),
   center("Bilal Ghafoor", { size: 28, bold: true, after: 60 }),
   center("MS Computer Science (MSCS), Weekend", { after: 500 }),
@@ -476,8 +475,9 @@ assert(Math.abs(flashOff.r_hit - 0.02) < 1e-9, "abstract: cached token costs 2% 
 assert(launch.cheapest !== "full_history" && ["session_warm", "session_cold", "warm", "cold_sessions"].every((pt) => pvRank("deepseek_v4_flash_launch", pt, "full_history") !== 1), "abstract: launch price, FH never cheapest");
 assert(["anthropic_sonnet55_5m", "anthropic_sonnet55_1h", "openai_gpt56_terra", "google_gemini38_flash"].every((k) => ["session_warm", "session_cold", "warm", "cold_sessions"].every((pt) => pvRank(k, pt, "full_history") > 1)), "abstract: other providers, FH never cheapest");
 const ABSTRACT = [
-  "Keeping the full conversation history in large language model (LLM) agents is considered costly, motivating sliding windows, summarisation and retrieval. Token-based comparisons overlook prompt caching, which bills reused prompt prefixes at reduced rates. This study asks when caching changes the cost ranking of strategies. Seven strategies (full history, a sliding window, two summarisation methods, and BM25, dense and hybrid retrieval) were replayed over 120 multi-session histories from LongMemEval-S, averaging 105,000 tokens and 48 sessions. Costs were estimated with a token-exact simulation of DeepSeek's prefix caching across cache conditions, price ratios and call patterns, and re-priced for four providers. At DeepSeek's current prices, where a cached token costs 2% of an uncached one, full history sends 6–13 times more tokens than the other strategies yet has the lowest cost (US$0.027 per conversation) when the cache persists between sessions. This advantage is lost when more than 1.6% of cache lookups fail, when the price ratio exceeds 3.5%, or when sessions start with an empty cache. On a free real endpoint, cache hits followed the simulated ranking, but 4% of full-history lookups failed. At DeepSeek's earlier launch price, and under the billing models of Anthropic, OpenAI and Google, full history is never the cheapest strategy. Only full history keeps the answer in the prompt for every question, against 68–78% for retrieval and 6% for a sliding window. Fewer tokens need not mean lower cost. In a 10-question pilot with free models, full history and retrieval answered 80% correctly, the sliding window 10%.",
+  "Keeping the full conversation history in large language model (LLM) agents is considered costly, motivating sliding windows, summarisation and retrieval. Token-based comparisons overlook prompt caching, which bills reused prompt prefixes at reduced rates. This study asks when caching changes the cost ranking of memory strategies. Seven strategies (full history, a sliding window, two summarisation methods, and BM25, dense and hybrid retrieval) were replayed over 120 multi-session histories from LongMemEval-S, averaging 105,000 tokens. Costs were estimated with a token-exact simulation of DeepSeek's prefix caching, re-priced for four providers and checked on a free real endpoint. At DeepSeek's current prices, where a cached token costs 2% of an uncached one, full history sends 6–13 times more tokens than the other strategies yet has the lowest cost (US$0.027 per conversation) when the cache persists between sessions. This advantage is lost when more than 1.6% of cache lookups fail, when the price ratio exceeds 3.5%, or when sessions start with an empty cache. On the real endpoint, cache hits followed the simulated ranking, but 4% of full-history lookups failed and cached prompts expired within 15 minutes. At DeepSeek's launch price, and under Anthropic, OpenAI and Google billing, full history is never the cheapest. Only full history keeps the answer in the prompt for every question, against 68–78% for retrieval and 6% for a sliding window. In a 10-question pilot, full history and retrieval answered 80% correctly, the sliding window 10%. The cheapest strategy depends on cache pricing and usage, not on token counts.",
 ];
+assert(ABSTRACT[0].split(/\s+/).length <= 250 && NVE.expired_min_min === 15, "abstract: at most 250 words, cache expiry within 15 minutes");
 const KEYWORDS = "Large Language Models, Prompt Caching, Memory Compaction, Conversational Memory, Context Management, Cost Optimisation, LLM Agents, Prefix Caching.";
 if (IEEE) add(
   ...ABSTRACT.map((t, i) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: i === ABSTRACT.length - 1 ? 120 : 60, line: 220 },
@@ -950,7 +950,7 @@ function ieeeSections() {
 
 const doc = new Document({
   ...(IEEE && SUBNOTE ? { footnotes: { 1: { children: [new Paragraph({ children: [new TextRun({ text: SUBNOTE, size: 16 })] })] } } } : {}),
-  creator: "Bilal Ghafoor", title: "The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of Memory Strategies in LLM Agents, a Simulation with Real-Endpoint Validation",
+  creator: "Bilal Ghafoor", title: "The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?",
   styles: {
     default: { document: { run: { font: FONT, size: IEEE ? 20 : 24 } } },
     paragraphStyles: IEEE ? [

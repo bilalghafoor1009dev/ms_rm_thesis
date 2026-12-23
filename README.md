@@ -549,8 +549,8 @@ Interactive Memory* (ICLR 2025). Data: the cleaned LongMemEval_S release on Hugg
 If you use this code, please cite it (see `CITATION.cff`):
 
 ```
-Bilal Ghafoor. The Cost of Remembering: How Prompt-Cache Billing Changes the Cost Ranking of
-Memory Strategies in LLM Agents, a Simulation with Real-Endpoint Validation. MSCS thesis code, UET Lahore, 2026.
+Bilal Ghafoor. The Cost of Remembering: When Does Full History Become the Cheapest
+Memory Strategy for LLM Agents? MSCS thesis code, UET Lahore, 2026.
 https://github.com/bilalghafoor1009dev/ms_rm_thesis
 ```
 
