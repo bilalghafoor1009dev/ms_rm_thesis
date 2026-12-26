@@ -360,48 +360,84 @@ fig.text(0.5, -0.02, "Simulated cost per conversation (US$); blue = full history
 fig.savefig(fig_dir / "fig6_replay_patterns.png")
 plt.close(fig)
 
-# Fig 2: simulation pipeline diagram
-fig, ax = plt.subplots(figsize=(7.0, 6.2))
+# Fig 2: methodology diagram (four stages left to right, validation checks underneath)
+fig, ax = plt.subplots(figsize=(10.0, 5.6))
 ax.set_xlim(0, 100)
-ax.set_ylim(0, 100)
+ax.set_ylim(0, 60)
 ax.axis("off")
 
 
-def box(x, yy, w_, h_, text, hl=False):
-    ax.add_patch(FancyBboxPatch((x, yy), w_, h_, boxstyle="round,pad=0.4,rounding_size=1.5",
-                                fc="#E8F0FB" if hl else "white", ec=BLUE if hl else "#555555", lw=1.6 if hl else 1.1))
-    ax.text(x + w_ / 2, yy + h_ / 2, text, ha="center", va="center", fontsize=8.6, color=INK)
+def box(x, yy, w_, h_, text, hl=False, fs=8.2, dashed=False, bold_first=True):
+    ax.add_patch(FancyBboxPatch((x, yy), w_, h_, boxstyle="round,pad=0.25,rounding_size=0.8",
+                                fc="#E8F0FB" if hl else "white", ec=BLUE if hl else "#555555",
+                                lw=1.5 if hl else 1.0, ls=(0, (4, 2)) if dashed else "-"))
+    lines = text.split("\n")
+    ax.text(x + w_ / 2, yy + h_ / 2, "\n".join(lines), ha="center", va="center", fontsize=fs, color=INK,
+            linespacing=1.35)
 
 
-def arrow(x1, y1, x2, y2):
-    ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", color="#555555", lw=1.1))
+def arrow(x1, y1, x2, y2, dashed=False):
+    ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                arrowprops=dict(arrowstyle="-|>", color="#555555", lw=1.0, ls="--" if dashed else "-"))
 
 
-L, W, H = 9, 44, 8
-rows = [92, 79, 66, 51, 38, 25]
-texts = ["LongMemEval_S benchmark\n500 questions, each with a long chat history",
-         "Fixed sample (seed 2026)\n120 questions, 20 per question type",
-         "Sort each history by date\nreplay it one session at a time",
-         "Memory strategy builds the context\n(one of the seven strategies)",
-         "Same prompt layout for every strategy\nrun ID + instructions + context",
-         "Simulated model call\nexact token IDs, placeholder reply"]
-for i, (yy, t) in enumerate(zip(rows, texts)):
-    box(L, yy - H / 2, W, H, t, hl=(i == 3))
-    if i:
-        arrow(L + W / 2, rows[i - 1] - H / 2 - 0.6, L + W / 2, yy + H / 2 + 0.6)
-ax.plot([L, 4.5, 4.5], [rows[5], rows[5], rows[3]], color="#555555", lw=1.1)
-arrow(4.5, rows[3], L - 0.6, rows[3])
-ax.text(2.2, (rows[5] + rows[3]) / 2, "next session", rotation=90, fontsize=8.5, color=MUTED, va="center")
-R, RW = 58, 41
-rt = [(25, "Token-exact cache simulator\nthree scenarios, five assumption tests"),
-      (12, "Cost from token counts\nwith and without cache"),
-      (-1, "Price sensitivity, break-even points,\ncall patterns, accuracy thresholds")]
-for i, (yy, t) in enumerate(rt):
-    box(R, yy - H / 2 + 0.0, RW, H, t, hl=(i == 2))
-    if i:
-        arrow(R + RW / 2, rt[i - 1][0] - H / 2 - 0.6, R + RW / 2, yy + H / 2 + 0.6)
-arrow(L + W + 0.6, rows[5], R - 0.6, rt[0][0])
-ax.set_ylim(-7, 98)
+COLS = [(1, 19, "1  Data"), (25.5, 23.5, "2  Replay"), (57, 20, "3  Cache and cost"), (81, 18.5, "4  Analysis")]
+for x, w_, t in COLS:
+    ax.text(x + w_ / 2, 58, t, ha="center", va="center", fontsize=9.5, fontweight="bold", color=BLUE)
+# 1 Data
+x, w_ = COLS[0][:2]
+box(x, 47, w_, 7.5, "LongMemEval_S\n500 questions, each with\nabout 48 sessions")
+box(x, 35.5, w_, 7.5, "Fixed sample (seed 2026)\n120 questions, 20 per type\n+ 10 pilot questions")
+box(x, 24, w_, 7.5, "Sessions sorted by date,\ncutoff = question's day,\nquestion asked last")
+arrow(x + w_ / 2, 46.6, x + w_ / 2, 43.4)
+arrow(x + w_ / 2, 35.1, x + w_ / 2, 31.9)
+# 2 Replay
+x, w_ = COLS[1][:2]
+LX = 23.0                                   # loop line between Data and Replay
+box(x, 36, w_, 18.5, "Memory strategy builds the context\n\nfull history  ·  sliding window (8,000)\nincremental summary\nperiodic summary (every 5 sessions)\nBM25  ·  dense  ·  hybrid retrieval\n(10 past turns)", hl=True, fs=7.9)
+box(x, 24, w_, 8, "Same prompt for every strategy\nrun ID + instructions + context\nDeepSeek-V3 tokenizer (proxy)")
+box(x, 12, w_, 8, "Simulated model call per session,\nplaceholder reply, then one\nanswer call for the question")
+arrow(x + w_ / 2, 35.6, x + w_ / 2, 32.4)
+arrow(x + w_ / 2, 23.6, x + w_ / 2, 20.4)
+ax.plot([x - 0.4, LX, LX], [16, 16, 45], color="#555555", lw=1.0)
+arrow(LX, 45, x - 0.4, 45)
+ax.plot([COLS[0][0] + COLS[0][1] + 0.4, LX], [27.75, 27.75], color="#555555", lw=1.0)
+ax.text(LX - 1.1, 21.5, "next session", rotation=90, fontsize=7.4, color=MUTED, va="center", ha="center")
+# 3 Cache and cost
+x, w_ = COLS[2][:2]
+RX = 53.0                                   # route from the model call up to the simulator
+ax.plot([COLS[1][0] + COLS[1][1] + 0.4, RX, RX], [16, 16, 45], color="#555555", lw=1.0)
+arrow(RX, 45, x - 0.4, 45)
+box(x, 36, w_, 18.5, "Prefix-cache simulator\nlongest shared prefix,\nwhole 64-token units\n\n3 scenarios: optimistic,\nbaseline, conservative\n+ 7 assumption tests", hl=True)
+box(x, 17, w_, 15, "Cost per call\nhits × p_hit\n+ misses × p_miss\n+ output × p_out\n\nDeepSeek prices,\nre-priced for 4 providers", fs=7.9)
+arrow(x + w_ / 2, 35.6, x + w_ / 2, 32.4)
+# 4 Analysis
+x, w_ = COLS[3][:2]
+items = ["Cost ranking of the seven\nstrategies (paired bootstrap)",
+         "Break-even points: failed\nlookups, cached price ratio",
+         "Call patterns and\ncache expiry",
+         "Sensitivity: summary, window,\nlayouts, unit interval"]
+ys = [47.5, 38.5, 29.5, 20.5]
+for yy, t in zip(ys, items):
+    box(x, yy, w_, 6.5, t, fs=7.7)
+AX = 79.0
+ax.plot([COLS[2][0] + COLS[2][1] + 0.4, AX], [24.5, 24.5], color="#555555", lw=1.0)
+ax.plot([AX, AX], [23.75, 50.75], color="#555555", lw=1.0)
+for yy in ys:
+    arrow(AX, yy + 3.25, x - 0.4, yy + 3.25)
+# validation band
+ax.add_patch(FancyBboxPatch((1, 0.6), 98, 8.4, boxstyle="round,pad=0.2,rounding_size=0.8", fc="#F6F6F4", ec="none"))
+ax.text(2.2, 7.9, "Validation", fontsize=9, fontweight="bold", color=ORANGE, va="center")
+vals = [(1.5, "Input audit\nchronology, leaks, schedules"),
+        (26, "Evidence check\nis the answer still in the prompt?"),
+        (54.5, "Real endpoint (NVIDIA)\nmeasured cache hits, expiry"),
+        (77.5, "Accuracy pilot\n10 questions, LLM judge")]
+for vx, t in vals:
+    box(vx, 1.3, 21, 5.2, t, fs=7.5, dashed=True)
+arrow(10.5, 23.6, 11, 6.9, dashed=True)
+arrow(37.25, 11.6, 36.5, 6.9, dashed=True)
+arrow(67, 16.6, 65, 6.9, dashed=True)
+arrow(90.25, 20.1, 88, 6.9, dashed=True)
 fig.savefig(fig_dir / "fig2_pipeline.png")
 plt.close(fig)
 print("ok", fig_dir)

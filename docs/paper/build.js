@@ -343,25 +343,27 @@ const tcap = (t) => { tabN += 1;
     a.__cap = b.__cap = true; return [a, b]; }
   return new Paragraph({ children: [new TextRun({ text: `Table ${tabN}. `, bold: true }), ...runs(t)],
   spacing: { before: 200, after: 80 }, keepNext: true }); };
-function figure(file, widthPx, heightPx, caption, w = 600) {
+function figure(file, widthPx, heightPx, caption, w = 600, wide = false) {
   figN += 1;
   FIGFILES.push(file);
   const buf = fs.readFileSync(file);
-  if (IEEE) w = COLPX;
+  if (IEEE) w = wide ? 2 * COLPX + 24 : COLPX;   // a wide figure spans both columns
   const h = Math.round((w * heightPx) / widthPx);
   const img = new Paragraph({ alignment: AlignmentType.CENTER, keepNext: true, spacing: { before: 160, after: 60 },
       children: [new ImageRun({ type: "png", data: buf, transformation: { width: w, height: h } })] });
   img.__figImg = true;
+  const capP = (para) => { if (IEEE && wide) { img.__wideFig = true; para.__wideFig = true; } return para; };
   return [
     img,
+    capP(
     IEEE ? new Paragraph({ children: [new TextRun({ text: `Fig. ${figN}. `, size: 16 }), ...runs(caption, { size: 16 })],
       spacing: { after: 200, line: 220 }, alignment: AlignmentType.JUSTIFIED })
     : new Paragraph({ children: [new TextRun({ text: `Figure ${figN}. `, bold: true }), ...runs(caption)], spacing: { after: 220 },
-      alignment: AlignmentType.JUSTIFIED }),
+      alignment: AlignmentType.JUSTIFIED })),
   ];
 }
 function pngSize(file) { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; }
-const fig = (file, caption, width) => { const [w, h] = pngSize(file); return figure(file, w, h, caption, width); };
+const fig = (file, caption, width, wide = false) => { const [w, h] = pngSize(file); return figure(file, w, h, caption, width, wide); };
 
 const border = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
@@ -643,8 +645,8 @@ add(h1("2. Literature Review"),
 
 // 3 method
 add(h1("3. Methodology"), h2("3.1 Research design"),
-  p("The study is a controlled simulation experiment. The only thing that changes between conditions is the memory strategy. The questions, the prompt layout, the call schedule, the tokenizer, the cache model and the prices are fixed, so a difference in cost can be traced to the strategy. Because the cache model is an assumption, the main results are repeated under several cache scenarios, price settings and call patterns, and every conclusion is stated with the conditions under which it holds. The pipeline is shown in Figure 2."),
-  ...fig(FIG("fig2_pipeline.png"), "The simulation pipeline. The left column repeats for every session of a conversation, and the right column turns the logged token counts into costs. Only the highlighted step, the memory strategy, differs between conditions.", 440),
+  p("The study is a controlled simulation experiment. The only thing that changes between conditions is the memory strategy. The questions, the prompt layout, the call schedule, the tokenizer, the cache model and the prices are fixed, so a difference in cost can be traced to the strategy. Because the cache model is an assumption, the main results are repeated under several cache scenarios, price settings and call patterns, and every conclusion is stated with the conditions under which it holds. The methodology is shown in Figure 2."),
+  ...fig(FIG("fig2_pipeline.png"), "Methodology of the study. Each sampled history is replayed one session at a time through one of the seven memory strategies, every prompt is passed to the prefix-cache simulator, and the resulting token counts are priced and analysed. Only the highlighted strategy step differs between conditions, and the cache rules are varied as scenarios. The dashed boxes are the validation checks (Sections 4.1, 4.9, 4.10 and 4.11).", 600, true),
   h2("3.2 Dataset and sampling"),
   p(`The study uses the cleaned LongMemEval_S benchmark [@lme]. Each of its 500 questions has its own timestamped chat history. In the sample used here a history has about ${Math.round(sessions)} sessions and about 105,000 tokens. Questions fall into six types: single-session user, single-session assistant, single-session preference, multi-session, temporal reasoning and knowledge update.`),
   p(`A fixed sample was drawn once with random seed 2026: ${nq} questions, 20 per type, plus a separate pilot sample of 10 questions used for development. The sample file is frozen. Its SHA-256 hash is pinned in a unit test, and an audit script re-draws the sample from the seed and checks that it comes out the same.`),
@@ -988,7 +990,10 @@ function ieeeSections() {
     if (end === i) while (body[end + 1] && body[end + 1].__figImg) end += 2; // image + caption
     body.splice(end + 1, 0, spacer(60));
   }
+  for (let i = body.length - 1; i >= 0; i--)   // full-width figure: image + caption, then a spacer
+    if (body[i].__wideFig && !body[i].__figImg) body.splice(i + 1, 0, spacer(60));
   const span = new Set();
+  body.forEach((e, i) => { if (e.__wideFig) span.add(i); });
   body.forEach((e, i) => { if (!e.__wide) return;
     for (let j = i - 1; j >= 0 && body[j].__cap; j--) span.add(j);
     let k = i; span.add(k);
