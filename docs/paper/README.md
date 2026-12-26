@@ -12,6 +12,9 @@ python scripts/simulate_turn_level.py --sample main --strategies rolling_window_
     --session-calls experiments/offline_main7_variants/calls_SIMULATED.csv
 python scripts/cost_sensitivity.py --sample main --report-dir reports/offline7/main
 python scripts/evidence_check.py --sample main          # is the answer still in the prompt? (no model)
+python scripts/simulate_scenarios.py --sample main --scenarios config/sim_scenarios_interval.yaml \
+    --out experiments/offline_main7_interval --report-dir reports/offline7/interval
+python scripts/paired_tests.py                          # read by paper_data.py from reports/offline7/paired
 python scripts/provider_pricing.py --report-dir reports/offline7/providers --turnlevel \
     reports/offline7/turnlevel_main/turnlevel_summary_SIMULATED.csv reports/offline7/variants/turnlevel_main/turnlevel_summary_SIMULATED.csv
 # 1. figures + numbers.json (project venv)

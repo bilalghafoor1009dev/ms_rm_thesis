@@ -1,0 +1,32 @@
+{
+  "label": "SIMULATED",
+  "note": "Paired bootstrap over questions; no API calls.",
+  "finished": "2026-12-26 11:03:14",
+  "bootstrap": 2000,
+  "seed": 2026,
+  "prices_per_million": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "n_questions": 120,
+  "same_day_late_questions": {
+    "gpt4_2487a7cb": 33,
+    "0bb5a684": 21,
+    "gpt4_385a5000": 21,
+    "gpt4_2d58bcd6": 2,
+    "dcfa8644": 12,
+    "gpt4_9a159967": 36,
+    "gpt4_d9af6064": 47,
+    "993da5e2": 12,
+    "6613b389": 18,
+    "8c18457d": 14,
+    "gpt4_c27434e8_abs": 18,
+    "gpt4_fe651585_abs": 44,
+    "7a87bd0c": 3,
+    "ed4ddc30": 1,
+    "0ddfec37": 2
+  },
+  "n_questions_after_exclusion": 105,
+  "max_sessions_dropped_per_question": 47
+}

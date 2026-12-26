@@ -2,7 +2,7 @@
 
 **How prompt-cache billing changes the cost ranking of memory strategies in LLM agents**
 
-Code, data pipeline and results for an MSCS thesis study by Bilal Ghafoor, University of
+Code, data pipeline and results for an MSCS thesis study by Bilal Abdul Ghafoor, University of
 Engineering and Technology (UET), Lahore.
 
 LLM agents resend their growing conversation history on every call. Memory strategies such as
@@ -172,7 +172,7 @@ API key. After [getting the data](#getting-the-data) and
 `pip install -r requirements.txt -r requirements-dev.txt`:
 
 ```bash
-pytest                                                   # 99 unit tests
+pytest                                                   # 100 unit tests
 python scripts/audit_inputs.py                           # sample, chronology and input audits
 python scripts/embed_turns.py --sample main              # once, for dense / hybrid (~2 h on a laptop CPU)
 python scripts/simulate_scenarios.py --sample main       # main design: cache scenarios
@@ -181,6 +181,9 @@ python scripts/cost_sensitivity.py --sample main         # price presets, ratio 
 python scripts/provider_pricing.py --report-dir reports/offline7/providers --turnlevel \
   reports/offline7/turnlevel_main                        # re-price for Anthropic, OpenAI, Google, DeepSeek
 python scripts/evidence_check.py --sample main           # is the answer still in the prompt? (no model)
+python scripts/simulate_scenarios.py --sample main --scenarios config/sim_scenarios_interval.yaml \
+  --out experiments/offline_main7_interval --report-dir reports/offline7/interval   # prefix units every 1,024 / 4,096 tokens
+python scripts/paired_tests.py                           # paired bootstrap ties + same-day chronology check
 ```
 
 | Folder in `reports/offline7/` | Contents |
@@ -192,6 +195,8 @@ python scripts/evidence_check.py --sample main           # is the answer still i
 | `providers/` | Prices and cache-write premiums of four providers (`config/provider_prices.yaml`) |
 | `evidence/` | Share of questions whose evidence turns are still in the answer-time prompt |
 | `audit/` | Sample integrity, chronology and comparability checks |
+| `interval/` | Cache prefix units every 1,024 and 4,096 tokens instead of 64 |
+| `paired/` | Paired bootstrap comparisons of strategies, and the main results without the 15 questions that have later sessions on the question's day |
 
 Every file whose numbers come from the simulator is labelled `SIMULATED`. The paper itself is
 built from these reports by `docs/paper/build.js` (see `docs/paper/README.md`); the paper text is
@@ -549,7 +554,7 @@ Interactive Memory* (ICLR 2025). Data: the cleaned LongMemEval_S release on Hugg
 If you use this code, please cite it (see `CITATION.cff`):
 
 ```
-Bilal Ghafoor. The Cost of Remembering: When Does Full History Become the Cheapest
+Bilal Abdul Ghafoor. The Cost of Remembering: When Does Full History Become the Cheapest
 Memory Strategy for LLM Agents? MSCS thesis code, UET Lahore, 2026.
 https://github.com/bilalghafoor1009dev/ms_rm_thesis
 ```
@@ -561,4 +566,4 @@ repository and keeps its own licence; see the dataset page.
 
 ---
 
-**Author:** Bilal Ghafoor (bilalghafoor1010@gmail.com), MSCS, University of Engineering and Technology (UET), Lahore.
+**Author:** Bilal Abdul Ghafoor (bilalghafoor1010@gmail.com), MSCS, University of Engineering and Technology (UET), Lahore.

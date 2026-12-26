@@ -3,10 +3,14 @@ const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType,
-  HeadingLevel, BorderStyle, ShadingType, LevelFormat, PageBreak, Footer, PageNumber, TabStopType, SectionType, FootnoteReferenceRun,
+  HeadingLevel, BorderStyle, ShadingType, LevelFormat, PageBreak, Footer, PageNumber, TabStopType, SectionType, FootnoteReferenceRun, LineNumberRestartFormat,
 } = require("docx");
 // IEEE=1 builds the IEEE two-column conference layout from the same text and numbers
 const IEEE = process.env.IEEE === "1";
+// NEUCOM=1: Elsevier Neurocomputing submission (single-column Word, title page with postal address and
+// corresponding author, at most 7 keywords, unshaded tables, line numbers, declarations before the references)
+const NEUCOM = !IEEE && process.env.NEUCOM === "1";
+const FIGFILES = [];   // figure files in order, for the separate artwork uploads
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
 const ieeeRefs = (t) => t
   .replace(/\bSection (\d+)(?:\.(\d+))?/g, (_, a, b) => `Section ${ROMAN[+a]}${b ? "-" + String.fromCharCode(64 + +b) : ""}`)
@@ -113,6 +117,7 @@ const budgetFlash = runsBudget(flash.cost);
 const accRatio = Object.fromEntries(others.map((s) => [s, B[s].cost / fh.cost]));
 const consRatio = C.full_history.cost / C[consCheapest].cost;
 const aud = N.audit;
+const PR = N.paired, CX = N.chrono_excl, IV = N.interval;
 const fhConsRank = C.full_history.rank;
 const consWorst = consOrder[consOrder.length - 1];
 const fhConsPlace = fhConsRank === 7 ? "the most expensive strategy" : "the second most expensive strategy";
@@ -211,7 +216,7 @@ const REFS = {
   dpr: "V. Karpukhin et al., “Dense Passage Retrieval for Open-Domain Question Answering,” in Proc. EMNLP, pp. 6769–6781, 2020. https://arxiv.org/abs/2004.04906",
   rrf: "G. V. Cormack, C. L. A. Clarke and S. Büttcher, “Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods,” in Proc. ACM SIGIR, pp. 758–759, 2009. https://doi.org/10.1145/1571941.1572114",
   bge: "S. Xiao et al., “C-Pack: Packed Resources for General Chinese Embeddings,” in Proc. ACM SIGIR, 2024 (introduces the BGE embedding models, including the English bge-small-en-v1.5 used here). https://doi.org/10.1145/3626772.3657878",
-  deepseek: "DeepSeek, “Models & Pricing” and “Context Caching,” DeepSeek API Documentation, accessed Nov. and Dec. 2026. https://api-docs.deepseek.com/quick_start/pricing",
+  deepseek: "DeepSeek, “Models & Pricing” and “Context Caching,” DeepSeek API Documentation, accessed Nov. and Dec. 2026. https://api-docs.deepseek.com/quick_start/pricing and https://api-docs.deepseek.com/guides/kv_cache",
   dsnews: "DeepSeek, “DeepSeek V4 Preview Release” (24 Apr. 2026) and “DeepSeek-V4.1-Flash Release” (10 Sep. 2026), DeepSeek API Documentation, News, accessed Dec. 2026. https://api-docs.deepseek.com/news/news260424/",
   anthropic: "Anthropic, “Pricing” and “Prompt caching,” Claude Platform Documentation, accessed Dec. 2026. https://platform.claude.com/docs/en/about-claude/pricing",
   openai: "OpenAI, “Pricing” and “Prompt caching,” OpenAI API Documentation, accessed Dec. 2026. https://developers.openai.com/api/docs/pricing",
@@ -231,13 +236,19 @@ const REFS = {
 };
 // citations: write [@key] or [@a,@b] in the text; numbers are given in order of first appearance
 const CITED = [];
+// REF_ORDER: keys in order of first appearance in the finished document (docs/paper/ref_order.py,
+// from a first pass). Without it, numbers follow the order in which the code builds the text,
+// which differs where tables and figures were moved to fix the column layout.
+const REF_ORDER = process.env.REF_ORDER ? JSON.parse(fs.readFileSync(process.env.REF_ORDER, "utf8")) : null;
+const refNum = (k) => (REF_ORDER ? REF_ORDER.indexOf(k) : CITED.indexOf(k)) + 1;
 function citeText(text) {
   return text.replace(/\[@([a-z0-9_,@]+)\]/g, (_, body) => {
     const nums = body.split(",").map((k) => {
       k = k.replace(/^@/, "");
       if (!(k in REFS)) { console.error("UNKNOWN CITATION KEY: " + k); process.exitCode = 2; }
       if (!CITED.includes(k)) CITED.push(k);
-      return CITED.indexOf(k) + 1;
+      if (REF_ORDER && !REF_ORDER.includes(k)) { console.error("CITATION NOT IN REF_ORDER: " + k); process.exitCode = 2; }
+      return refNum(k);
     }).sort((a, b) => a - b);
     const parts = [];
     for (let i = 0; i < nums.length; ) {
@@ -261,7 +272,14 @@ function subRuns(o) {
   if (last < o.text.length) out.push(new TextRun({ ...o, text: o.text.slice(last) }));
   return out;
 }
+// journal wording: "base paper" is thesis vocabulary
+const NEUCOM_WORDS = [[", the first base paper of this study,", ","], [", the second base paper,", ","],
+  ["starting with the two base papers", "starting with Wang et al. [@wang] and Liang et al. [@liang]"],
+  ["The two base papers and LiveCtx", "These two studies and LiveCtx"],
+  ["left open by the two base papers", "left open by the two closest memory studies"],
+  ["that the base papers left open", "that the closest memory studies left open"], [" (base paper)", ""]];
 function runs(text, base = {}) {
+  if (NEUCOM) for (const [a, b] of NEUCOM_WORDS) text = text.split(a).join(b);
   // **bold**, *italic*
   text = citeText(text);
   if (IEEE) text = ieeeRefs(text);
@@ -327,6 +345,7 @@ const tcap = (t) => { tabN += 1;
   spacing: { before: 200, after: 80 }, keepNext: true }); };
 function figure(file, widthPx, heightPx, caption, w = 600) {
   figN += 1;
+  FIGFILES.push(file);
   const buf = fs.readFileSync(file);
   if (IEEE) w = COLPX;
   const h = Math.round((w * heightPx) / widthPx);
@@ -345,7 +364,9 @@ function pngSize(file) { const b = fs.readFileSync(file); return [b.readUInt32BE
 const fig = (file, caption, width) => { const [w, h] = pngSize(file); return figure(file, w, h, caption, width); };
 
 const border = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
-const borders = { top: border, bottom: border, left: border, right: border };
+const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+const borders = NEUCOM ? { top: border, bottom: border, left: noBorder, right: noBorder }   // journal: no vertical rules
+  : { top: border, bottom: border, left: border, right: border };
 function table(header, rows, widths, opts = {}) {
   let total = widths.reduce((a, b) => a + b, 0);
   // IEEE: tables of four or more columns span both columns; smaller ones fit one column
@@ -354,7 +375,7 @@ function table(header, rows, widths, opts = {}) {
   const nRows = rows.length;
   const cell = (t, i, head, rowIdx) => new TableCell({
     borders, width: { size: widths[i], type: WidthType.DXA },
-    shading: head ? { fill: IEEE ? "EDEDED" : "E8EEF6", type: ShadingType.CLEAR, color: "auto" } : (opts.highlight && opts.highlight(rowIdx) ? { fill: IEEE ? "F5F5F5" : "F3F7FC", type: ShadingType.CLEAR, color: "auto" } : undefined),
+    shading: NEUCOM ? undefined : head ? { fill: IEEE ? "EDEDED" : "E8EEF6", type: ShadingType.CLEAR, color: "auto" } : (opts.highlight && opts.highlight(rowIdx) ? { fill: IEEE ? "F5F5F5" : "F3F7FC", type: ShadingType.CLEAR, color: "auto" } : undefined),
     margins: IEEE ? { top: 20, bottom: 20, left: 60, right: 60 } : { top: 50, bottom: 50, left: 90, right: 90 },
     children: [new Paragraph({ keepNext: head || rowIdx < nRows - 1, alignment: i === 0 || opts.leftAll ? AlignmentType.LEFT : AlignmentType.CENTER,
       spacing: IEEE ? { after: 0, line: 220 } : undefined,
@@ -388,7 +409,7 @@ function sensRows() {
     const sorted = Object.keys(costs).sort((a, b) => costs[a] - costs[b]);
     for (const s of strats) {
       const ch = 100 * (costs[s] / B[s].cost - 1);
-      const ties = Object.keys(B).filter((o) => !strats.includes(o) && B[o].lo <= costs[s] && costs[s] <= B[o].hi);
+      const ties = key ? ((PR.sens_ties[key] || {})[s] || []) : [];   // paired bootstrap (scripts/paired_tests.py)
       const rk = sorted.indexOf(s) + 1;
       const tied = ties.map((o) => sorted.indexOf(o) + 1);
       rows.push({ key, label, s, cost: costs[s], change: ch, rank: rk, ties, cheapest: sorted[0],
@@ -421,7 +442,7 @@ function sensSection() {
     table(["Setting", "Strategy", "Cost per conversation (US$)", "Change from main design", "Rank"],
       SR.map((r) => [r.label, NAME[r.s], x(r.cost, 4), r.key ? sign(r.change) : "–", r.rankLabel]),
       [2900, 2300, 1500, 1426, 900], { highlight: (i) => !SR[i].key }),
-    note("Source: reports/offline7/sensitivity/. Each row changes one setting; the other strategies keep their main-design costs. A tie means the cost lies inside the other strategy's 95% bootstrap interval (Table 5)."),
+    note("Source: reports/offline7/sensitivity/. Each row changes one setting; the other strategies keep their main-design costs. A tie means that the 95% paired bootstrap interval of the difference between the two strategies' costs on the same conversations contains zero."),
   ];
 }
 
@@ -439,24 +460,37 @@ const EMAIL = SUBD.email || "bilalghafoor1010@gmail.com";   // a submission copy
 const TITLE = IEEE ? [
   center("The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?", { size: 44, after: 240 }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 },
-    children: [new TextRun({ text: "Bilal Ghafoor", size: 22 }), ...(SUBNOTE ? [new FootnoteReferenceRun(1)] : [])] }),
+    children: [new TextRun({ text: "Bilal Abdul Ghafoor", size: 22 }), ...(SUBNOTE ? [new FootnoteReferenceRun(1)] : [])] }),
   center("Department of Computer Science", { size: 20, italic: true, after: 20 }),
   center("University of Engineering and Technology (UET), Lahore, Pakistan", { size: 20, after: 20 }),
   center(EMAIL, { size: 20, after: 360 }),
 ] : null;
-if (!IEEE) add(center("University of Engineering and Technology (UET), Lahore", { size: 28, bold: true, after: 60 }),
+if (NEUCOM) add(
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 300 }, children: [new TextRun({
+    text: "The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?", bold: true, size: 32 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [
+    new TextRun({ text: "Bilal Abdul Ghafoor", size: 24 }), new TextRun({ text: "a,*", superScript: true, size: 24 })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [
+    new TextRun({ text: "a", superScript: true, italics: true }),
+    new TextRun({ text: "Department of Computer Science, University of Engineering and Technology, G.T. Road, Lahore 54890, Pakistan", italics: true })] }),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, children: [
+    new TextRun({ text: "*", superScript: true, size: 20 }), new TextRun({ text: `Corresponding author. E-mail address: ${EMAIL}`, size: 20 })] }));
+if (!IEEE && !NEUCOM) add(center("University of Engineering and Technology (UET), Lahore", { size: 28, bold: true, after: 60 }),
   center("Department of Computer Science", { size: 26, after: 600 }),
   center("MS Thesis Research Paper", { size: 24, after: 600 }),
   center("The Cost of Remembering:", { size: 44, bold: true, after: 240 }),
   center("When Does Full History Become the Cheapest", { size: 30, after: 40 }),
   center("Memory Strategy for LLM Agents?", { size: 30, after: 900 }),
   center("Submitted by", { size: 24, after: 60 }),
-  center("Bilal Ghafoor", { size: 28, bold: true, after: 60 }),
+  center("Bilal Abdul Ghafoor", { size: 28, bold: true, after: 60 }),
   center("MS Computer Science (MSCS), Weekend", { after: 500 }),
   center("Course: Advanced Research Methodologies", { after: 60 }),
   center("27 November 2026"),
   new Paragraph({ children: [new PageBreak()] }));
 
+assert(PR && CX && CX.ranks_unchanged && aud.chronology.n_sessions_after_question_day === 0, "chronology: day-level cutoff holds and ranks are unchanged without same-day questions");
+assert(Object.values(PR.n_ties).every((v) => v === 0), "paired: no ties in the main design");
+assert(IV && IV.test_block_1024.full_history.rank === 1 && IV.test_block_4096.full_history.rank === 2, "interval: FH cheapest at 1,024-token units, rank 2 at 4,096");
 // abstract
 const coldRatio = tcs.full_history.cost / tcs[turnOrder("cold_sessions")[0]].cost;
 const coldTimesWord = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][Math.round(coldRatio)] || x(coldRatio, 0);
@@ -475,9 +509,12 @@ assert(Math.abs(flashOff.r_hit - 0.02) < 1e-9, "abstract: cached token costs 2% 
 assert(launch.cheapest !== "full_history" && ["session_warm", "session_cold", "warm", "cold_sessions"].every((pt) => pvRank("deepseek_v4_flash_launch", pt, "full_history") !== 1), "abstract: launch price, FH never cheapest");
 assert(["anthropic_sonnet55_5m", "anthropic_sonnet55_1h", "openai_gpt56_terra", "google_gemini38_flash"].every((k) => ["session_warm", "session_cold", "warm", "cold_sessions"].every((pt) => pvRank(k, pt, "full_history") > 1)), "abstract: other providers, FH never cheapest");
 const ABSTRACT = [
-  "Keeping the full conversation history in large language model (LLM) agents is considered costly, motivating sliding windows, summarisation and retrieval. Token-based comparisons overlook prompt caching, which bills reused prompt prefixes at reduced rates. This study asks when caching changes the cost ranking of memory strategies. Seven strategies (full history, a sliding window, two summarisation methods, and BM25, dense and hybrid retrieval) were replayed over 120 multi-session histories from LongMemEval-S, averaging 105,000 tokens. Costs were estimated with a token-exact simulation of DeepSeek's prefix caching, re-priced for four providers and checked on a free real endpoint. At DeepSeek's current prices, where a cached token costs 2% of an uncached one, full history sends 6–13 times more tokens than the other strategies yet has the lowest cost (US$0.027 per conversation) when the cache persists between sessions. This advantage is lost when more than 1.6% of cache lookups fail, when the price ratio exceeds 3.5%, or when sessions start with an empty cache. On the real endpoint, cache hits followed the simulated ranking, but 4% of full-history lookups failed and cached prompts expired within 15 minutes. At DeepSeek's launch price, and under Anthropic, OpenAI and Google billing, full history is never the cheapest. Only full history keeps the answer in the prompt for every question, against 68–78% for retrieval and 6% for a sliding window. In a 10-question pilot, full history and retrieval answered 80% correctly, the sliding window 10%. The cheapest strategy depends on cache pricing and usage, not on token counts.",
+  "Keeping the full conversation history in large language model (LLM) agents is considered costly, motivating sliding windows, summarisation and retrieval. Token-based comparisons overlook prompt caching, which discounts reused prefixes. This study asks when caching changes the cost ranking of memory strategies. Seven strategies (full history, a sliding window, two summarisation methods, and BM25, dense and hybrid retrieval) were replayed over 120 multi-session histories from LongMemEval-S, averaging 105,000 tokens. Costs were estimated by simulating DeepSeek's prefix caching with a proxy tokenizer, re-priced for four providers and checked on a free real endpoint. At DeepSeek's current prices, where a cached token costs 2% of an uncached one, full history sends 6–13 times more tokens than other strategies yet has the lowest cost (US$0.027 per conversation) when the cache persists between sessions. This advantage is lost when over 1.6% of lookups fail, when the price ratio exceeds 3.5%, when cache units are 4,096 tokens apart, or when sessions start with an empty cache. On the real endpoint, cache hits followed the simulated ranking, but 4% of full-history lookups failed and cached prompts expired within 15 minutes. At DeepSeek's launch price, and under Anthropic, OpenAI and Google billing, full history is never cheapest. Only full history keeps the answer in the prompt for every question, against 68–78% for retrieval and 6% for a sliding window. In a 10-question pilot, full history and retrieval answered 80% correctly, the sliding window 10%. The cheapest strategy depends on cache pricing and usage, not on token counts.",
 ];
 assert(ABSTRACT[0].split(/\s+/).length <= 250 && NVE.expired_min_min === 15, "abstract: at most 250 words, cache expiry within 15 minutes");
+// Neurocomputing: 1 to 7 keywords, none built with "and" or "of"
+const NEUCOM_KEYWORDS = ["Large language models", "LLM agents", "Prompt caching", "Conversational memory", "Context management", "Inference cost", "Retrieval"];
+assert(NEUCOM_KEYWORDS.length <= 7 && NEUCOM_KEYWORDS.every((k) => !/\b(and|of)\b/.test(k)), "neurocomputing: at most 7 keywords, no 'and'/'of'");
 const KEYWORDS = "Large Language Models, Prompt Caching, Memory Compaction, Conversational Memory, Context Management, Cost Optimisation, LLM Agents, Prefix Caching.";
 if (IEEE) add(
   ...ABSTRACT.map((t, i) => new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: i === ABSTRACT.length - 1 ? 120 : 60, line: 220 },
@@ -486,9 +523,10 @@ if (IEEE) add(
   new Paragraph({ alignment: AlignmentType.JUSTIFIED, spacing: { after: 200, line: 220 }, children: [
     new TextRun({ text: "Index Terms", bold: true, italics: true, size: 18 }), new TextRun({ text: "—", bold: true, size: 18 }),
     ...runs(KEYWORDS, { bold: true, size: 18 })] }));
+else if (NEUCOM) add(h1("Abstract"), ...ABSTRACT.map((t) => p(t)), p("**Keywords:** " + NEUCOM_KEYWORDS.join("; ")));
 else add(h1("Abstract"), ...ABSTRACT.map((t) => p(t)), p("**Keywords:** " + KEYWORDS));
 
-if (!IEEE) add(new Paragraph({ children: [new PageBreak()] }), h2("Key findings at a glance"),
+if (!IEEE && !NEUCOM) add(new Paragraph({ children: [new PageBreak()] }), h2("Key findings at a glance"),
   table(["Question", `What the simulation shows (${nq} questions)`], [
     ["Does sending fewer tokens cost less?", `Not necessarily. Full history sends ${x(fh.input / 1e6, 2)} million input tokens per conversation and costs ${usd(fh.cost)}. The sliding window sends ${x(B.rolling_window.input / 1e6, 2)} million and costs ${usd(B.rolling_window.cost)}.`],
     ["Is full history always the cheapest?", "No. It is cheapest only if the cache reuses partial prompts, survives between sessions and is cheap to read. Otherwise it is among the most expensive."],
@@ -513,10 +551,10 @@ add(h1("1. Introduction"), h2("1.1 Background"),
   p("The answer cannot be derived from token counts alone, because it depends on properties of both the provider and the workload: whether the cache reuses partial prefixes or only identical requests, how long cached entries are retained, the price of a cached token relative to an uncached one, and how frequently and at what intervals users return to the conversation. A practitioner who selects a memory strategy without regard to these factors risks a systematically higher operating cost, and because that cost is incurred on every call, the error accumulates over the lifetime of a deployed assistant."),
   p("The problem addressed in this study can be stated as follows. Given a fixed conversational workload and a provider that bills cached input tokens at a reduced rate, the study seeks to determine to what extent prompt-cache billing changes the cost ranking of conversational memory strategies, and under which cache policies, price ratios and usage patterns each strategy is the least expensive. The study deliberately does not ask which strategy is best overall, since that judgement also depends on answer accuracy, which is addressed here only indirectly, through the accuracy each strategy would require to compete on cost per correct answer."),
   ...(FIG1 ? fig(FIG1, "Why caching favours some strategies. Each row shows the prompt of one call and of the next. Parts that are unchanged from the start of the prompt are cached and cheap, while anything new, rewritten or moved is billed at the full price. S1, S2 and so on are sessions.", 470) : []),
-  h2("1.4 Base papers and research gap"),
+  h2(NEUCOM ? "1.4 Closest studies and research gap" : "1.4 Base papers and research gap"),
   p("This study builds on two journal articles on long-term conversational memory. The first, by Wang et al. [@wang], introduced recursive summarisation, which corresponds to the incremental summarisation strategy of this study, and argued that because summaries are much shorter than full dialogues they avoid the expense of an ever larger context. Its authors state as a limitation that the method does not account for the cost of calling the model. The second, by Liang et al. [@liang], proposed a self-managed memory that is updated and compressed as each new session arrives and evaluated it on LongMemEval, the benchmark used here. It reports efficiency only as the number of memory tokens and the response latency. Neither study measures billed cost, and neither considers prompt caching, so both rest on the assumption that fewer tokens mean a lower cost. A recent comparison of context policies on LongMemEval_S likewise leaves cost outside its scope and notes that a fair cost comparison would require matched billing and cache conditions [@livectx]. The present study supplies that missing comparison for the strategies these papers propose and compare."),
   p("Section 2 reviews the related literature, and Table 1 compares the most closely related studies. Two limitations emerge. First, studies of conversational memory each adopt a single cache assumption or leave caching uncontrolled, so their cost rankings are valid only under that assumption. Second, studies of prompt caching demonstrate its effect on cost, but they examine agent tasks rather than long multi-session conversations. Section 2.7 shows that the apparently conflicting findings of these studies become consistent once their cache assumptions are taken into account."),
-  p("To the best of our knowledge, no prior study has examined how the cost ranking of conversational memory strategies depends on cache policy, cached-token price and usage pattern, using exact token accounting on full-length conversation histories. This study addresses that gap through simulation. It does not measure actual provider billing, and it measures accuracy and real cache hits only in small pilots. Instead, it develops and validates the instrument required for such measurement and specifies the conditions that a measured study must verify."),
+  p("To the best of our knowledge, no prior study has examined how the cost ranking of conversational memory strategies depends on cache policy, cached-token price and usage pattern, using token-level accounting on full-length conversation histories. This study addresses that gap through simulation. It does not measure actual provider billing, and it measures accuracy and real cache hits only in small pilots. Instead, it develops and validates the instrument required for such measurement and specifies the conditions that a measured study must verify."),
   h2("1.5 Research objectives"),
   ...numbered([
     "Compare the cost of seven common memory strategies on the same long conversations, with the same prompt layout and call schedule.",
@@ -541,7 +579,7 @@ add(h1("1. Introduction"), h2("1.1 Background"),
   ]),
   h2("1.8 Contributions"),
   ...[
-    `A token-exact cost comparison of seven memory strategies on ${nq} full-length LongMemEval_S histories, under one prompt layout, one call schedule and one cache model.`,
+    `A token-level cost comparison of seven memory strategies on ${nq} full-length LongMemEval_S histories, under one prompt layout, one call schedule and one cache model, with tokens counted by a proxy tokenizer.`,
     "A map of the conditions that decide the ranking: break-even cached-token prices, the share of failed cache lookups each comparison can tolerate, and the effect of call frequency and cache expiry.",
     "Accuracy thresholds that turn the cost results into concrete, testable targets for measured studies.",
     "An open, tested pipeline that reproduces every result in this paper without an API key, and that has already been run against a real provider cache on a free endpoint.",
@@ -585,7 +623,7 @@ add(h1("2. Literature Review"),
   p(`The difference lies in the cache assumption rather than in the strategies. Gautam and K.C. and Mishra and Mishra apply no cache discount. Pollertlam and Kornsuwannawit apply a flat 90% discount in one study and at most a 50% discount, not controlled, in the other. MemoryAgentBench applies a flat 50% to 75% discount, and Wolff and Bennati price cached input at half the normal rate without reporting how much of it was cached. In the terms of this paper, these are price ratios of 0.1 to 1.0 for a cached token, and the break-even analysis of Section 4.4 places every one of them above ${x(rStarMin, 3)}, the ratio at which full history loses first place to dense retrieval. Their conclusions are what this paper's model would predict for their assumptions. The case they leave open is the one that current low-cost providers create: a cached token at one fiftieth of the normal price, partial-prefix reuse inside a message, and a cache that may or may not survive between sessions.`),
   p(`The serving and trace studies add the second half of the answer. Prefix caches are evicted under memory pressure and after periods of inactivity [@vllm,@sglang,@tracelab,@qin], and Omri et al. argue that prefix caching fails across sessions for exactly this reason [@omri]. Whether full history benefits from the cache thus depends on how the assistant is used, not only on the price. This paper tests both factors, the price ratio and the usage pattern, on the same conversations. Without a cache its results agree with the earlier studies: BM25 costs about ${x(bm25NoCacheShare, 0)}% of full history, in line with the 4.8% Gautam and K.C. report on shorter LoCoMo histories.`),
   h2("2.8 Summary of the gap"),
-  p("Table 1 sets the closest studies side by side, starting with the two base papers. Each covers part of the question, but none varies the cache rules, the cached-token price and the pattern of use for conversational memory strategies on the same full-length histories with exact token accounting. The two base papers and LiveCtx compare the same families of strategies as this study, but report efficiency, if at all, in tokens or latency rather than billed cost. The remaining studies price memory, but each under a single cache assumption or on agent tasks rather than conversations."),
+  p("Table 1 sets the closest studies side by side, starting with the two base papers. Each covers part of the question, but none varies the cache rules, the cached-token price and the pattern of use for conversational memory strategies on the same full-length histories with token-level accounting. The two base papers and LiveCtx compare the same families of strategies as this study, but report efficiency, if at all, in tokens or latency rather than billed cost. The remaining studies price memory, but each under a single cache assumption or on agent tasks rather than conversations."),
   tcap("What the closest studies cover"),
   table(["Study", "Strategies compared", "Histories", "Cache treatment", "Accuracy"], [
     ["Wang et al. [@wang] (base paper)", "Four (summary, full context, BM25, dense)", "MSC and Carecall, under 4,000 tokens", "None; model-call cost named as a limitation", "Yes"],
@@ -600,7 +638,7 @@ add(h1("2. Literature Review"),
     ["Omri et al. [@omri]", "Ten", "LongMemEval_S", "Energy on local serving, not billing", "Yes"],
     ["Satish et al. [@satish]", "65 compression policies", "Agent trajectories", "Cached tokens at 10%, estimated", "Yes (task success)"],
     ["Lumer et al. [@lumer]", "No (prompt layouts)", "Agent sessions", "Measured billing", "No"],
-    ["This paper", "Seven", "LongMemEval_S, full length", "Token-exact simulation; rules, prices and usage varied", "No (thresholds only)"],
+    ["This paper", "Seven", "LongMemEval_S, full length", "Token-level simulation (proxy tokenizer); rules, prices and usage varied", "No (thresholds only)"],
   ], [2426, 1500, 1900, 1900, 1300], { highlight: (i) => i === 12 }));
 
 // 3 method
@@ -611,7 +649,7 @@ add(h1("3. Methodology"), h2("3.1 Research design"),
   p(`The study uses the cleaned LongMemEval_S benchmark [@lme]. Each of its 500 questions has its own timestamped chat history. In the sample used here a history has about ${Math.round(sessions)} sessions and about 105,000 tokens. Questions fall into six types: single-session user, single-session assistant, single-session preference, multi-session, temporal reasoning and knowledge update.`),
   p(`A fixed sample was drawn once with random seed 2026: ${nq} questions, 20 per type, plus a separate pilot sample of 10 questions used for development. The sample file is frozen. Its SHA-256 hash is pinned in a unit test, and an audit script re-draws the sample from the seed and checks that it comes out the same.`),
   h2("3.3 Model, tokenizer and prices"),
-  p("The simulated provider is DeepSeek, whose API reports cache-hit and cache-miss input tokens for every request and bills them at different prices [@deepseek]. Prompts are tokenized with the DeepSeek-V3 tokenizer and rendered with its chat template, so token counts and cache prefixes are compared on exact token IDs."),
+  p("The simulated provider is DeepSeek, whose API reports cache-hit and cache-miss input tokens for every request and bills them at different prices [@deepseek]. Prompts are tokenized with the DeepSeek-V3 tokenizer and rendered with its chat template, so cache prefixes are compared on the exact token IDs of the rendered prompts. These counts are exact for the V3 tokenizer, not necessarily for the priced model, so every cost in this paper is an estimate based on a proxy tokenizer."),
   p("The prices are DeepSeek's official list prices for its current fast model, deepseek-flash (DeepSeek-V4.1-Flash), at off-peak hours, as published on 27 November 2026 [@deepseek]: US$0.003 per million cache-hit tokens, US$0.15 per million cache-miss tokens and US$0.60 per million output tokens, a hit-to-miss ratio of 1 to 50. These are called the configured prices below. Section 4.5 repeats the analysis at peak prices and for the larger V4-Pro model, and Section 4.4 over a grid of price ratios. Rankings depend only on the ratios between the three prices, not on their level."),
   p("Because the prices of one provider may not generalise, Section 4.5 also prices the same simulated token counts under the billing models of four providers, using their official prices on 21 December 2026 [@deepseek,@anthropic,@openai,@google]. The providers differ in two respects besides price. Anthropic and OpenAI charge a premium for writing a prefix into the cache, 1.25 times the uncached price for their default cache lifetimes of five and thirty minutes and more for longer lifetimes, whereas DeepSeek and Google currently charge nothing extra. Their cache lifetimes range from five minutes to about one day, which is shorter than the days that separate sessions in LongMemEval, so for every provider the cache is assumed to be cold at the start of each session. DeepSeek's own prices have also changed: when V4-Flash was released on 24 April 2026 a cache hit cost one fifth of a miss (US$0.028 against US$0.14 per million tokens), whereas V4.1-Flash, which replaced it on 10 September 2026, charges one fiftieth [@dsnews]."),
   p("The tokenizer and the priced model do not match: tokens are counted with DeepSeek-V3's tokenizer but billed at V4.1-Flash prices, so the V3 tokenizer is a proxy. It was used because it is published, runs locally without an API key, and is the tokenizer the whole pipeline was built and tested with. If the newer model splits text differently, every token count changes. A difference that is roughly proportional across strategies would rescale all costs without changing their order, because every strategy is counted with the same tokenizer, but this has not been checked, and a measured run would use the counts the provider reports."),
@@ -642,11 +680,11 @@ add(h1("3. Methodology"), h2("3.1 Research design"),
   p("Every request has the same two-message layout. The system message starts with a run identifier and then gives fixed instructions, and the user message holds the strategy's context followed by a fixed instruction. The identifier is unique to each question, strategy and run, so one run can never reuse another's cache and every run pays for its own memory. Replies to continuation calls are never added to the history, so every strategy sees exactly the same conversation."),
   p("This main design, one call per session with sessions replayed back to back, is the most favourable case for caching. Section 4.6 relaxes both parts of it."),
   h2("3.6 Cache simulation"),
-  p("The simulator keeps, for each run, the token IDs of recent prompts. When a new prompt arrives it finds the longest shared prefix with a remembered prompt, rounds it down to whole 64-token blocks, and bills that part as cache hits and the rest as misses. Simulated output lengths are fixed: 100 tokens for a continuation, 30 for an answer and 1,000 for a summary. Table 3 lists the three main scenarios. Five further assumption tests change one rule at a time: reuse of whole messages only, reuse of whole earlier requests only, 256-token blocks, a cache-construction delay on its own, and one cache shared by all runs."),
+  p("DeepSeek's documentation describes its cache in terms of prefix units [@deepseek]. Each request leaves one unit at the end of its input and one at the end of its output, a common prefix found across requests is stored as a unit, and long inputs are cut into further units at fixed token intervals. A request hits the cache only for a unit it matches in full, a unit must first be written to disk, which takes seconds, and hits are given on a best-effort basis. The current documentation does not publish the interval, so the simulator treats it as an assumption. It keeps, for each run, the token IDs of recent prompts. When a new prompt arrives it finds the longest shared prefix with a remembered prompt, rounds it down to whole 64-token blocks, which is the same as a prefix unit every 64 tokens, and bills that part as cache hits and the rest as misses. Units every 256, 1,024 and 4,096 tokens are tested as well. Simulated output lengths are fixed: 100 tokens for a continuation, 30 for an answer and 1,000 for a summary. Table 3 lists the three main scenarios. Five further assumption tests change one rule at a time: reuse of whole messages only, reuse of whole earlier requests only, 256-token blocks, a cache-construction delay on its own, and one cache shared by all runs. Two more change the unit interval to 1,024 and 4,096 tokens."),
   tcap("Cache scenarios (assumptions, not measurements)"),
   table(["Scenario", "Prefix matching", "Earlier prompts remembered", "Latest prompt already cached", "Lookups that fail", "Purpose"], [
     ["Optimistic", "Any shared token prefix", "All", "Yes", "0%", "Upper bound on the cache benefit"],
-    ["Baseline", "Any shared token prefix", "Last 4", "Yes", "0%", "Documented cache behaviour"],
+    ["Baseline", "Any shared token prefix", "Last 4", "Yes", "0%", "Assumed main case (units every 64 tokens, usable at once)"],
     ["Conservative", "Any shared token prefix", "Last 4", "No", "10%", "Lower bound for a best-effort cache"],
   ], [1400, 1650, 1450, 1450, 1200, 1876]),
   h2("3.7 Cost accounting and metrics"),
@@ -654,7 +692,7 @@ add(h1("3. Methodology"), h2("3.1 Research design"),
   eq("c = T_hit · p_hit + T_miss · p_miss + T_out · p_out"),
   p(`Every benchmark question comes with its own conversation, so the unit of cost is one conversation. A strategy's cost per conversation is the sum of Equation (1) over all of its calls for one conversation, averaged over the ${nq} conversations: carrying the memory through about ${Math.round(sessions)} sessions (one continuation call per session, plus any summary calls) and then answering the conversation's question. It is not the cost of a single answer, which is a small part of it. Because each conversation has exactly one question, cost per conversation and cost per question are the same number, and cost per correct answer (Section 3.9) divides it by accuracy. To answer RQ1, a counterfactual cost is computed from the same calls with all input billed at the miss price:`, { keepNext: true }),
   eq("c_nocache = (T_hit + T_miss) · p_miss + T_out · p_out"),
-  p("The cache-hit rate is T_hit / (T_hit + T_miss) summed over all calls. Confidence intervals for cost per conversation come from a bootstrap [@efron] with 2,000 resamples over conversations. They cover only the variation between questions, not uncertainty about the cache model itself, which is the larger source of uncertainty. That is examined separately through the cache scenarios, assumption tests and price ratios. Embedding for dense and hybrid retrieval runs locally and is not part of the billed cost."),
+  p("The cache-hit rate is T_hit / (T_hit + T_miss) summed over all calls. Confidence intervals for cost per conversation come from a bootstrap [@efron] with 2,000 resamples over conversations. Two strategies are compared with a paired bootstrap, which resamples the per-conversation difference in their costs, and they are called tied only when the 95% interval of that difference contains zero. In the main design no two strategies tie in any of the three cache scenarios. These intervals cover only the variation between questions, not uncertainty about the cache model itself, which is the larger source of uncertainty. That is examined separately through the cache scenarios, assumption tests and price ratios. Embedding for dense and hybrid retrieval runs locally and is not part of the billed cost."),
   h2("3.8 Break-even analysis"),
   p("Dividing every price by p_miss does not change which strategy is cheaper, so a ranking depends only on r_hit = p_hit / p_miss and r_out = p_out / p_miss. Full history (subscript f) is cheaper than an alternative a exactly when r_hit is below", { keepNext: true }),
   eq("r* = [ w · (M_a − M_f) + (O_a − O_f) · r_out ] / (H_f − H_a)"),
@@ -680,14 +718,16 @@ add(h1("3. Methodology"), h2("3.1 Research design"),
 // 4 results
 const rows6 = order.map((s) => [NAME[s], int(B[s].input), pct(B[s].hit_rate), `${x(B[s].cost, 4)} (${x(B[s].lo, 4)}–${x(B[s].hi, 4)})`, x(B[s].nocache, 4)]);
 add(h1("4. Results"),
-  p(`All figures in this section are simulated unless stated otherwise: token counts are exact, cache hits follow the stated scenario, and costs use the configured prices. The exceptions are the accuracy measured in Section 4.10 and the cache hits and accuracy measured on a real endpoint in Section 4.11. Results are for the ${nq}-question sample${TQ < nq ? `, except the call-pattern test in Section 4.6, which was run on the ${TQ}-question pilot sample because it makes about five times as many calls` : ""}.`),
+  p(`All figures in this section are simulated unless stated otherwise: token counts are exact for the DeepSeek-V3 tokenizer, which stands in for the priced model, cache hits follow the stated scenario, and costs use the configured prices. The exceptions are the accuracy measured in Section 4.10 and the cache hits and accuracy measured on a real endpoint in Section 4.11. Results are for the ${nq}-question sample${TQ < nq ? `, except the call-pattern test in Section 4.6, which was run on the ${TQ}-question pilot sample because it makes about five times as many calls` : ""}.`),
   h2("4.1 Validation"),
   p("Before any cost was computed, the pipeline and its outputs were checked, and Table 4 lists the checks and their results."),
-  p(`The audit also found properties of the data that should be disclosed. In ${aud.chronology.n_raw_order_unsorted} of the ${aud.n_questions_audited} audited questions the raw histories are not in time order, so the replay sorts them. ${aud.chronology.n_questions_with_sessions_after_question_date ? `In ${aud.chronology.n_questions_with_sessions_after_question_date} questions some sessions are dated after the question date, by at most ${x(aud.chronology.max_days_after_question_date, 1)} days. They are kept, and every strategy replays them alike.` : "No session is dated after its question."} The sliding window's limit counts turn content only, so with session headers its rendered context reaches at most ${int(aud.rolling_window.max_rendered_tokens)} tokens, ${pct(100 * (aud.rolling_window.max_rendered_tokens / 8000 - 1))} above the nominal 8,000.`),
+  p(`The audit also found properties of the data that should be disclosed. In ${aud.chronology.n_raw_order_unsorted} of the ${aud.n_questions_audited} audited questions the raw histories are not in time order, so the replay sorts them. ${aud.chronology.n_questions_with_sessions_after_question_date ? `In ${aud.chronology.n_questions_with_sessions_after_question_date} questions some sessions carry a later time on the same day as the question, by at most ${x(24 * aud.chronology.max_days_after_question_date, 0)} hours, and no session is dated on a later day. In ${aud.chronology.n_questions_with_evidence_after_question_date} of them these sessions hold the evidence for the answer, and in the temporal-reasoning questions the whole history falls on the question's day, so the times within that day are an artefact of the benchmark rather than later events. The temporal cutoff is therefore the question's calendar day, and the replay always asks the question after the last session. Removing the ${CX.n_excluded} questions changes no rank in any of the three cache scenarios (full history ${usd(CX.baseline.full_history.cost_excl)} per conversation on the remaining ${CX.n_kept}, against ${usd(CX.baseline.full_history.cost_all)} on all ${nq}).` : "No session is dated after its question."} The sliding window's limit counts turn content only, so with session headers its rendered context reaches at most ${int(aud.rolling_window.max_rendered_tokens)} tokens, ${pct(100 * (aud.rolling_window.max_rendered_tokens / 8000 - 1))} above the nominal 8,000.`),
   tcap("Validation checks"),
   table(["Check", "Scope", "Result"], [
     ["Sample reproduces from the seed; hash unchanged", `${nq} main + 10 pilot questions`, "Pass"],
-    ["Future information in any context", "Seven strategies", `Pass (${aud.strategy_inputs.future_leaks} leaks)`],
+    ["A session later in the replay shown in any context", "Seven strategies", `Pass (${aud.strategy_inputs.future_leaks} leaks)`],
+    ["Session dated after the question's day", `${nq} main + 10 pilot questions`, `Pass (${aud.chronology.n_sessions_after_question_day} sessions)`],
+    [`Ranks without the ${CX.n_excluded} questions with later same-day sessions`, "Main design, three scenarios", CX.ranks_unchanged ? "Pass (unchanged)" : "FAIL"],
     ["Current session missing from the context", "Seven strategies", `Pass (${aud.strategy_inputs.current_session_missing} cases)`],
     ["Retrieved excerpts come only from earlier sessions", "BM25, dense, hybrid", `Pass (${aud.strategy_inputs.bm25_excerpt_leaks} leaks)`],
     ["Summary prompts contain only the allowed sessions", "Both summary strategies", `Pass (${aud.strategy_inputs.summary_prompt_violations} violations)`],
@@ -697,7 +737,7 @@ add(h1("4. Results"),
     ["Unit tests", "Whole code base", `Pass (${TESTS})`],
   ], [4200, 2626, 2200]),
   h2("4.2 Cost of the seven strategies"),
-  p(`With the cache working as documented (baseline scenario), full history is the cheapest strategy at ${usd(fh.cost)} per conversation, although it sends far more tokens than any other. Table 5 gives the figures and Figure 3 sets tokens against dollars.`),
+  p(`Under the baseline cache scenario, full history is the cheapest strategy at ${usd(fh.cost)} per conversation, although it sends far more tokens than any other. Table 5 gives the figures and Figure 3 sets tokens against dollars.`),
   ...fig(FIG("fig3_tokens_vs_cost.png"), "Tokens sent (left) against cost (right) for the seven strategies (baseline cache). Full history sends by far the most tokens, but almost all of them are cached, so it costs the least."),
   p(`Full history sends ${x(mn(tokRatio), 0)} to ${x(mx(tokRatio), 0)} times more input tokens than the other strategies. Without a cache it would cost ${usd(fh.nocache)} per conversation, ${x(mn(nocacheMult), 0)} to ${x(mx(nocacheMult), 0)} times more than any other. With the cache it is the cheapest, because ${pct(fh.hit_rate)} of its input is billed at the low price.`),
   tcap(`Tokens, cache-hit rate and cost per conversation of about ${Math.round(sessions)} sessions plus its question (${nq} questions, baseline cache scenario; 95% bootstrap interval in brackets)`),
@@ -715,7 +755,7 @@ add(h1("4. Results"),
   table(["Strategy", "Hit rate, conservative", "Cost, conservative (US$)", "Rank, baseline", "Rank, conservative"],
     order.map((s) => [NAME[s], pct(C[s].hit_rate), x(C[s].cost, 4), String(B[s].rank), String(C[s].rank)]),
     [2500, 1700, 1926, 1450, 1450], { highlight: (i) => i === 0 }),
-  p(`One assumption carries the whole result: that the provider can reuse part of a message as a cached prefix. Every prompt ends with a fixed instruction inside the same user message as the context, so no earlier request is ever a complete prefix of the next. If the provider reused only whole messages${Math.abs(T("test_request_prefix").full_history.cost - T("test_message_boundary").full_history.cost) < 0.001 ? " or whole requests" : ""}, full history would get ${pct(T("test_message_boundary").full_history.hit_rate)} cache hits and cost ${usd(T("test_message_boundary").full_history.cost)} per conversation, about ${x(T("test_message_boundary").full_history.cost / T("test_message_boundary")[cheapAlt].cost, 0)} times the cheapest strategy. Changing the block size to 256 tokens leaves the ranking unchanged (full history ${usd(T("test_block_256").full_history.cost)}, rank ${T("test_block_256").full_history.rank}), and sharing one cache across all runs gives exactly the same hits as separate caches.`),
+  p(`One assumption carries the whole result: that the provider can reuse part of a message as a cached prefix. Every prompt ends with a fixed instruction inside the same user message as the context, so no earlier request is ever a complete prefix of the next. If the provider reused only whole messages${Math.abs(T("test_request_prefix").full_history.cost - T("test_message_boundary").full_history.cost) < 0.001 ? " or whole requests" : ""}, full history would get ${pct(T("test_message_boundary").full_history.hit_rate)} cache hits and cost ${usd(T("test_message_boundary").full_history.cost)} per conversation, about ${x(T("test_message_boundary").full_history.cost / T("test_message_boundary")[cheapAlt].cost, 0)} times the cheapest strategy. Changing the block size to 256 tokens leaves the ranking unchanged (full history ${usd(T("test_block_256").full_history.cost)}, rank ${T("test_block_256").full_history.rank}).${IV ? ` With a prefix unit only every 1,024 or 4,096 tokens, full history costs ${usd(IV.test_block_1024.full_history.cost)} (rank ${IV.test_block_1024.full_history.rank}) or ${usd(IV.test_block_4096.full_history.cost)} (rank ${IV.test_block_4096.full_history.rank}), because up to one interval of every prompt is billed as a miss. ${IV.test_block_1024.full_history.rank === 1 && IV.test_block_4096.full_history.rank > 1 ? `The result therefore holds if DeepSeek's units are about 1,000 tokens apart or closer, but not if they are 4,096 tokens apart, where ${NAME[Object.keys(IV.test_block_4096).find((k) => IV.test_block_4096[k].rank === 1)].toLowerCase()} becomes the cheapest strategy.` : ""}` : ""} Sharing one cache across all runs gives exactly the same hits as separate caches.`),
   h2("4.4 Price sensitivity and break-even points"),
   p(`Rankings depend on the ratio between the cache-hit and cache-miss prices. The configured ratio is 0.020 (1 to 50). Under the baseline scenario full history stays cheaper than a given strategy only while that ratio is below the value in Table 7. How the cost of each strategy changes as that ratio rises is shown in Figure 5.`),
   tcap("Hit-to-miss price ratio below which full history is cheaper, and the share of failed cache lookups it can tolerate (baseline scenario, configured prices)"),
@@ -791,7 +831,7 @@ add(h1("4. Results"),
   note(`Source: reports/offline7/accuracy_pilot_free/. Answers by ${AP.meta.answer_model}, graded by ${AP.meta.judge_model} with the official LongMemEval judge prompts; one run at temperature 0. Costs are simulated for DeepSeek V4.1-Flash, baseline cache scenario. Two of the ${AP.meta.n_questions} questions are abstention questions, whose correct answer is that the information was never given.`),
   p(`The judge agreed with a hand check of ${AP.meta.hand_check.n} randomly drawn judgements in every case. Ten questions are too few to separate strategies whose accuracy is similar, since one question moves accuracy by ten points, and the answers come from a different model from the one whose prices are simulated. The pilot suggests that the large gap in accuracy, between full history and retrieval on one side and the summaries and sliding window on the other, is real. It does not settle the ranking between full history and retrieval.`),
   h2("4.11 Cache hits measured on a real endpoint"),
-  p(`The simulator was checked against a real provider cache (Section 3.10). NVIDIA's free endpoint [@nvidia] reports the cached prompt tokens of every request, and every cached count it reported was a multiple of 64 tokens, so it caches in blocks of 64 tokens like DeepSeek. The ${NV.meta.n_questions} pilot questions were replayed on it with Nemotron 3.5 Lightning as the model, in ${NV.meta.real_calls.toLocaleString("en-US")} real calls, exactly the calls the simulator makes. Full history, the sliding window and periodic summarisation, the three strategies whose cost depends most on the cache, were run on all ${NV.meta.n_questions} questions, and the other four on ${nvPart} of them, because the shared endpoint limited the request rate. Table 15 compares the measured share of input tokens served from the cache with the simulated share for the same conversations.`),
+  p(`The simulator was checked against a real provider cache (Section 3.10). NVIDIA's free endpoint [@nvidia] reports the cached prompt tokens of every request, and every cached count it reported was a multiple of 64 tokens, so it caches in blocks of 64 tokens, the interval assumed for DeepSeek in the baseline scenario. The ${NV.meta.n_questions} pilot questions were replayed on it with Nemotron 3.5 Lightning as the model, in ${NV.meta.real_calls.toLocaleString("en-US")} real calls, exactly the calls the simulator makes. Full history, the sliding window and periodic summarisation, the three strategies whose cost depends most on the cache, were run on all ${NV.meta.n_questions} questions, and the other four on ${nvPart} of them, because the shared endpoint limited the request rate. Table 15 compares the measured share of input tokens served from the cache with the simulated share for the same conversations.`),
   p(`The simulator ranks the strategies by cache use exactly as the real cache does. Full history had ${pct(100 * NVS.full_history.real_hit_share)} of its input served from the cache, against ${pct(100 * NVS.full_history.sim_hit_share)} simulated, periodic summarisation ${pct(100 * NVS.periodic_summary.real_hit_share)} against ${pct(100 * NVS.periodic_summary.sim_hit_share)}, and the sliding window ${pct(100 * NVS.rolling_window.real_hit_share)} against ${pct(100 * NVS.rolling_window.sim_hit_share)}. Retrieval and incremental summarisation got no cache hits at all. Every measured share is lower than the simulated one, so the baseline scenario is somewhat optimistic. When one question was run twice, the measured shares differed by at most ${x(NV.meta.repeat_max_abs_diff_pp, 1)} points, so the measurement itself is stable.`),
   tcap(`Share of input tokens served from the cache, measured on a free endpoint and simulated for the same conversations, and cost per conversation at DeepSeek V4.1-Flash prices with each share (US$)`),
   table(["Strategy", "Questions", "Measured hit share", "Simulated hit share", "Cost with simulated share", "Cost with measured share"],
@@ -840,7 +880,7 @@ add(h1("6. Limitations and Threats to Validity"),
   p("Cost figures come from a simulation, not from billing, and cache-hit rates come from assumed cache rules. The check on a free endpoint (Section 4.11) found the same ranking with somewhat lower hit rates, but it used another model on a shared server whose cache policy is not published, and it covered 10 questions. The 10% lookup-failure rate in the conservative scenario therefore remains a placeholder rather than a measured value for DeepSeek. The model's replies are placeholders too, so the main study measures no accuracy, and no strategy is recommended overall. The evidence check in Section 4.9 gives only an upper bound. The two accuracy measurements, in Section 4.10 and in Section 4.11, cover 10 questions and use free models (Gemini and Nemotron), not the DeepSeek model whose prices are applied. No real bill was paid, so even the measured cache hits are turned into cost with DeepSeek's list prices. The main design also favours full history, because it makes one call per session and never lets the cache expire. On the free endpoint a cached prompt expired within 15 minutes (Section 4.11), so that assumption holds only for calls made in quick succession. Section 4.6 shows that the ranking reverses under other call patterns."),
   p("Several inputs were held fixed. The strategies give the model very different amounts of text when the question is asked, from about 1% to 100% of the history (Table 12). Simulated replies have set lengths (100 tokens for a continuation, 30 for an answer and 1,000 for a summary), and only summary length and window size were varied (Section 4.13), so the summary cap of 1,500 tokens, the rewrite interval of five sessions and the ten retrieved turns are single choices. The embedding model reads at most 512 tokens of a turn. About one fifth of turns are longer and are ranked on their first part only, although the full turn is still shown to the model when retrieved."),
   p("Token counts come from the DeepSeek-V3 tokenizer, which stands in for the priced V4.1-Flash model (Section 3.3), whereas real billing would use the provider's own counts. The main prices are DeepSeek's list prices of November 2026. They replaced a launch price under which the main result is reversed (Table 8), and they will change again, which is why every ranking claim is also stated as a function of the price ratio."),
-  p(`Finally, the simulated cache follows DeepSeek's documented design. Other providers enter only through their prices, write premiums and cache lifetimes (Table 9), not through their own matching rules or minimum cacheable lengths. The results come from LongMemEval's synthetic dialogues and may not carry over to agents that use tools. With ${nq} questions the bootstrap intervals in Table 5 are narrow, but they capture only the variation between questions. The larger uncertainty lies in the cache model, which is why every result is reported under several scenarios.`));
+  p(`Finally, the simulated cache approximates DeepSeek's documented prefix units with an assumed interval of 64 tokens, and full history keeps its lead only if the real interval is about 1,000 tokens or less (Section 4.3), and DeepSeek's own cache was not measured, because its models had been retired on the free endpoint (Section 3.10). Other providers enter only through their prices, write premiums and cache lifetimes (Table 9), not through their own matching rules or minimum cacheable lengths. The results come from LongMemEval's synthetic dialogues and may not carry over to agents that use tools. With ${nq} questions the bootstrap intervals in Table 5 are narrow, but they capture only the variation between questions. The larger uncertainty lies in the cache model, which is why every result is reported under several scenarios.`));
 
 // 7 conclusion
 add(h1("7. Conclusion"),
@@ -848,7 +888,7 @@ add(h1("7. Conclusion"),
   p(`With respect to the first research question, prompt caching reduces the cost of full history in the main design by ${pct(100 * (1 - fh.cost / fh.nocache), 0)} and moves it from the most expensive strategy to the least expensive, at ${usd(fh.cost)} per conversation, even though it transmits ${x(mn(tokRatio), 0)} to ${x(mx(tokRatio), 0)} times more tokens than any other strategy. A ranking based on token counts alone misidentifies the least expensive strategy. With respect to the second research question, this advantage is narrow. Full history remains the least expensive strategy only while the provider reuses partial prompt prefixes, its cache-hit rate remains above ${pct(100 * N.ref_hit_rate_star)}, and cached tokens cost less than ${pct(100 * rStar.dense)} of the uncached price. Under the conservative cache scenario it becomes ${fhConsPlace}, and ${lc(consCheapest)} becomes the least expensive strategy. Varying the summary length or the window size changes the cost of the other strategies but leaves full history first under the baseline cache.`),
   p(`With respect to the third research question, the pattern of use has a decisive effect. When the assistant responds at every turn and each session begins with an empty cache, full history costs approximately ${coldTimesWord} times as much as the least expensive strategy, and summarisation becomes the least expensive option. When the assistant is called once per session, dense retrieval is the strongest low-cost alternative. With respect to the fourth research question, under the baseline cache another strategy would achieve a lower cost per correct answer than full history only if it were ${x(mn(others.map((s) => accRatio[s])), 2)} to ${x(mx(others.map((s) => accRatio[s])), 2)} times as accurate. Under the conservative cache, full history would need to be ${x(consRatio, 2)} times as accurate as ${lc(consCheapest)}, a larger margin than any accuracy difference between full context and retrieval reported in the literature to date.`),
   p(`Two further analyses qualify these answers. Under the billing models of Anthropic, OpenAI and Google, and at DeepSeek's own launch price for V4-Flash, full history is not the least expensive strategy in any usage pattern simulated, so the main result is specific to a very low price ratio. On the other hand, a cache-friendly layout can recover much of the cache benefit for a token-saving strategy. A sliding window that moves every five sessions costs about half as much as the ordinary window in the main design. A cost advantage counts only if the answer is still in the prompt, however, and on this benchmark only full history always keeps it, retrieval keeps it for most questions, and the sliding window for very few. A 10-question pilot with free models confirms this. Full history and retrieval answered 8 of 10 questions, the summaries 3 and 4, and the sliding window 1. On a free endpoint that reports cache hits, the real cache gave the same ranking of hit rates as the simulator, but it lost the cache on ${pct(nvLostPct, 0)} of full-history calls and kept a cached prompt for no more than ${NVE.expired_min_min} minutes. That was enough to make dense retrieval slightly cheaper than full history on the questions run with every strategy, so in practice the main result sits close to its break-even point.`),
-  p("The principal contribution of this study is to demonstrate, using exact token accounting on full-length conversation histories, that the cost of a memory strategy is not a fixed property of the strategy itself. It depends on three factors that can be assessed before deployment: whether the provider caches partial prompts, the price of cached tokens relative to uncached tokens, and the frequency and spacing of user sessions. This addresses the cost question that the base papers left open, since Wang et al. named the cost of model calls as a limitation and Liang et al. reported efficiency only in tokens and latency. These results come from simulation. Accuracy and real cache hits were measured only in 10-question pilots with free models, and no actual provider billing was incurred. The reported break-even points and accuracy thresholds nevertheless translate the findings into concrete targets for the measured study outlined in the following section. The choice of a memory strategy should be based on the provider's cache billing policy and on the expected pattern of use, rather than on token counts alone."));
+  p("The principal contribution of this study is to demonstrate, using token-level accounting on full-length conversation histories, that the cost of a memory strategy is not a fixed property of the strategy itself. It depends on three factors that can be assessed before deployment: whether the provider caches partial prompts, the price of cached tokens relative to uncached tokens, and the frequency and spacing of user sessions. This addresses the cost question that the base papers left open, since Wang et al. named the cost of model calls as a limitation and Liang et al. reported efficiency only in tokens and latency. These results come from simulation. Accuracy and real cache hits were measured only in 10-question pilots with free models, and no actual provider billing was incurred. The reported break-even points and accuracy thresholds nevertheless translate the findings into concrete targets for the measured study outlined in the following section. The choice of a memory strategy should be based on the provider's cache billing policy and on the expected pattern of use, rather than on token counts alone."));
 
 // 8 future work
 add(h1("8. Future Work"),
@@ -856,10 +896,28 @@ add(h1("8. Future Work"),
   p(`Several extensions would strengthen the comparison. The accuracy pilot and the real-cache check should be extended to the full sample, and the four strategies run on only 4 questions in Section 4.11 should be completed. The cache check should also be repeated on a paid endpoint, since a shared free server may drop cached prompts more often. Future studies should also assign every strategy an equal context budget at answer time, so that differences in accuracy reflect the strategy rather than the amount of text available to the model. ${TQ < nq ? `The per-turn simulation should be repeated on all ${nq} questions, and the` : "The"} per-turn usage pattern should be measured with realistic intervals between sessions in order to establish how provider cache lifetimes behave in practice. On the free endpoint the lifetime was between ${NVE.survived_max_min} and ${NVE.expired_min_min} minutes (Section 4.11), and the provider's own lifetime should be measured in the same way. Section 4.7 evaluated two cache-friendly layouts, and further layouts, such as a retrieved set that is refreshed only every few turns or a summary rewritten at fixed intervals of time rather than sessions, should be evaluated in the same way.`),
   p("The generality of the findings should also be examined. Further work should vary the summary rewrite interval and the number of retrieved turns, and quantify the trade-off between cost and accuracy as window size and summary length change. The comparison should be measured, not only priced, with providers that apply different cache policies and price ratios, on LoCoMo and the longer LongMemEval_M histories, and on tool-using agents. Structured, fact-based memory systems such as Mem0 [@mem0], self-managed memory such as M4 [@liang], query-time context selection such as LiveCtx [@livectx], larger embedding models and a re-ranking stage should be included, together with the cost of computing embeddings through a paid API. Finally, response latency should be reported alongside cost, since cached prompts are generally also processed more quickly."));
 
+// Neurocomputing end matter: declarations before the reference list. Statements that name people or tools
+// come from the local, git-ignored submission.json (acknowledgement, genai), so they never enter the repository.
+if (NEUCOM) {
+  add(h1("CRediT authorship contribution statement"),
+    p("**Bilal Abdul Ghafoor:** Conceptualization, Methodology, Software, Data curation, Formal analysis, Investigation, Validation, Visualization, Writing – original draft, Writing – review and editing."),
+    h1("Declaration of competing interest"),
+    p("The author has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper."),
+    h1("Funding"),
+    p("This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors."),
+    h1("Data availability"),
+    p("All code, configuration files, simulated outputs and measured results are openly available at https://github.com/bilalghafoor1009dev/ms_rm_thesis. The LongMemEval benchmark data are publicly available from their original authors [@lme]. Appendix A lists the commands that reproduce every table and figure."));
+  if (SUBD.acknowledgement) add(h1("Acknowledgements"), p(SUBD.acknowledgement));
+  if (SUBD.genai) add(h1("Declaration of generative AI and AI-assisted technologies in the manuscript preparation process"), p(SUBD.genai));
+}
+
 // references (in order of first citation)
 { const unused = Object.keys(REFS).filter((k) => !CITED.includes(k));
   if (unused.length) { console.error("UNCITED REFERENCES: " + unused.join(", ")); process.exitCode = 2; } }
-add(h1("References"), ...CITED.map((k, i) => new Paragraph({ children: [new TextRun({ text: `[${i + 1}] ${REFS[k]}`, size: IEEE ? 16 : 21 })],
+if (REF_ORDER && (REF_ORDER.length !== CITED.length || !CITED.every((k) => REF_ORDER.includes(k)))) {
+  console.error("REF_ORDER does not match the cited keys"); process.exitCode = 2; }
+if (process.env.REF_DUMP) fs.writeFileSync(process.env.REF_DUMP, JSON.stringify(CITED));
+add(h1("References"), ...(REF_ORDER || CITED).map((k, i) => new Paragraph({ children: [new TextRun({ text: `[${i + 1}] ${REFS[k]}`, size: IEEE ? 16 : 21 })],
   alignment: IEEE ? AlignmentType.LEFT : undefined,
   indent: IEEE ? { left: 400, hanging: 400 } : { left: 540, hanging: 540 }, spacing: { after: IEEE ? 30 : 80, line: IEEE ? 200 : undefined } })));
 
@@ -950,7 +1008,7 @@ function ieeeSections() {
 
 const doc = new Document({
   ...(IEEE && SUBNOTE ? { footnotes: { 1: { children: [new Paragraph({ children: [new TextRun({ text: SUBNOTE, size: 16 })] })] } } } : {}),
-  creator: "Bilal Ghafoor", title: "The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?",
+  creator: "Bilal Abdul Ghafoor", title: "The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?",
   styles: {
     default: { document: { run: { font: FONT, size: IEEE ? 20 : 24 } } },
     paragraphStyles: IEEE ? [
@@ -967,10 +1025,12 @@ const doc = new Document({
   },
   numbering: { config: numberingConfig },
   sections: IEEE ? ieeeSections() : [{
-    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } },
+    properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } },
+      ...(NEUCOM ? { lineNumbers: { countBy: 1, restart: LineNumberRestartFormat.CONTINUOUS } } : {}) },
     footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
       children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] }) },
     children: body,
   }],
 });
+if (process.env.FIG_DUMP) fs.writeFileSync(process.env.FIG_DUMP, JSON.stringify(FIGFILES));
 Packer.toBuffer(doc).then((b) => { fs.writeFileSync(outFile, b); console.log("wrote", outFile, "tables", tabN, "figures", figN, "equations", eqn); });

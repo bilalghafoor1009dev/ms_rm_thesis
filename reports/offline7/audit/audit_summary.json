@@ -1,6 +1,6 @@
 {
-  "finished": "2026-11-27 14:42:50",
-  "seconds": 363.3,
+  "finished": "2026-12-26 10:15:15",
+  "seconds": 484.1,
   "exact_tokenizer": true,
   "sample_file_sha256": "ea4203d2be9854ba6940ec0a9bc2ccffe6db7fe73993a4d264e6a6fa41038d78",
   "sample_file_unchanged": true,
@@ -15,6 +15,8 @@
     "n_questions_with_tied_timestamps": 21,
     "n_questions_with_sessions_after_question_date": 15,
     "max_days_after_question_date": 0.897,
+    "n_sessions_after_question_day": 0,
+    "n_questions_with_evidence_after_question_date": 10,
     "by_sample": {
       "main": 40,
       "pilot": 4

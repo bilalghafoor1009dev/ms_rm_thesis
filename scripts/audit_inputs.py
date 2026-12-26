@@ -98,6 +98,8 @@ def main():
             "n_questions_with_tied_timestamps": int((chrono.n_tied_timestamps > 0).sum()),
             "n_questions_with_sessions_after_question_date": int((chrono.n_sessions_after_question_date > 0).sum()),
             "max_days_after_question_date": float(chrono.max_days_after_question_date.max()),
+            "n_sessions_after_question_day": int(chrono.n_sessions_after_question_day.sum()),
+            "n_questions_with_evidence_after_question_date": int((chrono.n_evidence_sessions_after_question_date > 0).sum()),
             "by_sample": chrono.groupby("sample")[["raw_order_unsorted"]].sum().astype(int)["raw_order_unsorted"].to_dict(),
         },
         "strategy_inputs": {

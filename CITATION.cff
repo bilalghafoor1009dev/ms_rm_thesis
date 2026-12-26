@@ -3,7 +3,7 @@ message: "If you use this code, please cite it as below."
 title: "The Cost of Remembering: When Does Full History Become the Cheapest Memory Strategy for LLM Agents?"
 type: software
 authors:
-  - family-names: Ghafoor
+  - family-names: Abdul Ghafoor
     given-names: Bilal
     email: bilalghafoor1010@gmail.com
     affiliation: "University of Engineering and Technology (UET), Lahore"

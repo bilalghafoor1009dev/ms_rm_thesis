@@ -1,0 +1,101 @@
+{
+  "label": "SIMULATED",
+  "note": "Simulated cache billing; no API calls; no accuracy measured.",
+  "finished": "2026-12-26 11:02:46",
+  "seconds": 3207.8,
+  "sample": "main",
+  "n_questions": 120,
+  "runs": 1,
+  "repriced_from_calls": false,
+  "strategies": [
+    "full_history",
+    "rolling_window",
+    "running_summary",
+    "periodic_summary",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "git_commit": "8b73aac834810ddb2e9661fa9947d281200233b6",
+  "git_dirty": true,
+  "python": "3.13.2",
+  "tokenizer": "deepseek-ai/DeepSeek-V3",
+  "prices_per_million": {
+    "hit": 0.003,
+    "miss": 0.15,
+    "output": 0.6
+  },
+  "sample_file_sha256": "ea4203d2be9854ba6940ec0a9bc2ccffe6db7fe73993a4d264e6a6fa41038d78",
+  "scenarios": [
+    {
+      "name": "baseline",
+      "match": "token_prefix",
+      "block_tokens": 64,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "scenario",
+      "description": "Main baseline (64-token units), repeated as the reference for this run."
+    },
+    {
+      "name": "test_block_1024",
+      "match": "token_prefix",
+      "block_tokens": 1024,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Prefix units every 1,024 tokens."
+    },
+    {
+      "name": "test_block_4096",
+      "match": "token_prefix",
+      "block_tokens": 4096,
+      "lookback": 4,
+      "build_lag": 0,
+      "p_lookup_fail": 0.0,
+      "scope": "unit",
+      "expire_between_sessions": false,
+      "role": "assumption_test",
+      "description": "Prefix units every 4,096 tokens."
+    }
+  ],
+  "primary": "baseline",
+  "sim_output_tokens": {
+    "continuation": 100,
+    "answer": 30,
+    "summary": 1000
+  },
+  "max_tokens": {
+    "continuation": 100,
+    "answer": 200,
+    "summary": 1500
+  },
+  "strategy_params": {
+    "full_history": {},
+    "rolling_window": {
+      "window_tokens": 8000
+    },
+    "running_summary": {
+      "max_summary_tokens": 1500
+    },
+    "periodic_summary": {
+      "every_sessions": 5,
+      "max_summary_tokens": 1500
+    },
+    "bm25": {
+      "top_k": 10
+    },
+    "dense": {
+      "top_k": 10
+    },
+    "hybrid": {
+      "top_k": 10,
+      "rrf_k": 60
+    }
+  }
+}

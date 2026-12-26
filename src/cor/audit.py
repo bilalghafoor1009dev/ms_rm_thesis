@@ -72,6 +72,13 @@ def chronology_facts(q):
         "replay_indices_contiguous": [s.index for s in sessions] == list(range(1, len(sessions) + 1)),
         "n_sessions_after_question_date": len(late),
         "max_days_after_question_date": round(max(late), 3) if late else 0.0,
+        # temporal cutoff: the question's calendar day. A session dated on a later DAY than the
+        # question would be future information; later on the SAME day is a timestamp artefact
+        # (the benchmark puts the evidence there), and the replay always asks the question last.
+        "n_sessions_after_question_day": sum(d[:10] > q["question_date"][:10] for d in dates),
+        "n_evidence_sessions_after_question_date": sum(
+            1 for sid, d in zip(q.get("haystack_session_ids", []), dates)
+            if parse_date(d) > qd and sid in set(q.get("answer_session_ids", []))),
     }
 
 

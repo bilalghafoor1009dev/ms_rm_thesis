@@ -113,6 +113,39 @@ N["answer_ctx"] = {s: {"mean": int(round(r["mean"])), "min": int(r["min"]), "max
 N["calls_per_q"] = {s: {kk: float(k.loc[s, kk]) for kk in k.columns} for s in k.index}
 
 N["audit"] = json.loads((aud / "audit_summary.json").read_text())
+
+# paired bootstrap comparisons and the same-day chronology check (scripts/paired_tests.py)
+pdir = rep.parent / "paired"
+if pdir.exists():
+    pm = json.loads((pdir / "run_meta.json").read_text(encoding="utf-8"))
+    assert pm["prices_per_million"] == P and pm["n_questions"] == N["n_questions"], "paired run does not match"
+    pmain = pd.read_csv(pdir / "pairs_main_SIMULATED.csv")
+    psens = pd.read_csv(pdir / "pairs_sensitivity_SIMULATED.csv")
+    chx = pd.read_csv(pdir / "chronology_exclusion_SIMULATED.csv")
+    N["paired"] = {
+        "n_pairs": {sc: int(len(g)) for sc, g in pmain.groupby("scenario")},
+        "n_ties": {sc: int(g.tie.sum()) for sc, g in pmain.groupby("scenario")},
+        "sens_ties": {run: {s: sorted(gg[gg.tie].other) for s, gg in g.groupby("strategy")}
+                      for run, g in psens.groupby("run")},
+        "fh_vs_next": {sc: {"other": str(g.iloc[0].dearer), "diff": float(g.iloc[0]["mean_diff_$"]),
+                            "lo": float(g.iloc[0]["ci95_low_$"]), "hi": float(g.iloc[0]["ci95_high_$"])}
+                       for sc, g in pmain[pmain.cheaper == "full_history"].groupby("scenario")},
+    }
+    N["chrono_excl"] = {
+        "n_kept": int(pm["n_questions_after_exclusion"]), "n_excluded": len(pm["same_day_late_questions"]),
+        "ranks_unchanged": bool((chx.rank_all == chx.rank_excluded).all()),
+        "baseline": {s: {"cost_all": float(r.cost_all_), "cost_excl": float(r.cost_excluded_), "rank": int(r.rank_excluded)}
+                     for s, r in chx[chx.scenario == "baseline"].rename(columns=lambda c: c.replace("$", "")).set_index("strategy").iterrows()},
+    }
+# prefix-unit interval tests (config/sim_scenarios_interval.yaml)
+idir = rep.parent / "interval"
+if (idir / "scenario_summary_SIMULATED.csv").exists():
+    im = json.loads((idir / "run_meta.json").read_text(encoding="utf-8"))
+    assert im["prices_per_million"] == P and im["n_questions"] == N["n_questions"], "interval run does not match"
+    iv = pd.read_csv(idir / "scenario_summary_SIMULATED.csv")
+    N["interval"] = {sc: {s: {"cost": float(r["cost_cache_per_q_$"]), "hit_rate": float(r["cache_hit_rate_%"]),
+                              "rank": int(r["rank_cache"])} for s, r in g.set_index("strategy").iterrows()}
+                     for sc, g in iv.groupby("scenario") if sc != "legacy_original_simclient"}
 inv = pd.read_csv(rep / "invariants_SIMULATED.csv")
 N["invariants"] = {"n": int(len(inv)), "passed": int(inv.passed.sum()),
                    "isolation": bool(inv[inv.check.str.contains("nonce isolation")].passed.all())}

@@ -78,6 +78,17 @@ def test_chronology_facts():
     assert not chronology_facts(make_question(shuffle=False, tie=False))["raw_order_unsorted"]
 
 
+def test_temporal_cutoff_is_the_question_day():
+    # a session later on the question's own day is not future information; one on a later day is
+    q = make_question(n_sessions=6, late_session=True)
+    q["answer_session_ids"] = [q["haystack_session_ids"][q["haystack_dates"].index("2023/06/01 (Thu) 15:00")]]
+    f = chronology_facts(q)
+    assert f["n_sessions_after_question_day"] == 0
+    assert f["n_evidence_sessions_after_question_date"] == 1
+    q["haystack_dates"] = [d.replace("2023/06/01 (Thu) 15:00", "2023/06/02 (Fri) 08:00") for d in q["haystack_dates"]]
+    assert chronology_facts(q)["n_sessions_after_question_day"] == 1
+
+
 @pytest.mark.data
 def test_real_sample_strategies_get_comparable_inputs(cfg, approx_tc, dataset):
     """Spot check on two real pilot questions (fast tokenizer fallback; the full audit with the
