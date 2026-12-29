@@ -257,6 +257,17 @@ _ol = pd.read_csv(root_ / "lifetime" / "other_settings_lifetimes_SIMULATED.csv")
 N["other_life"] = {d: {s: dict(zip(g2.lifetime, g2["cost_$"])) for s, g2 in g.groupby("strategy")} for d, g in _ol.groupby("design")}
 N["answerable"] = {int(r.days): {"lo": float(r["ci95_low_$"]), "hi": float(r["ci95_high_$"]), "fh": float(r["fh_$"]), "dense": float(r["dense_$"])}
                    for _, r in pd.read_csv(root_ / "lifetime" / "answerable_by_lifetime_SIMULATED.csv").iterrows()}
+# the same lifetimes with coarser cache units (scripts/lifetime_units.py)
+_ul = pd.read_csv(root_ / "lifetime" / "units_lifetimes_SIMULATED.csv")
+_uc = pd.read_csv(root_ / "lifetime" / "units_crossings_SIMULATED.csv").set_index("unit_tokens")
+_ud = pd.read_csv(root_ / "lifetime" / "units_fh_vs_dense_SIMULATED.csv")
+N["units"] = {str(u): {
+    "mean": None if pd.isna(_uc.loc[u, "fh_lower_mean_from_days"]) else int(_uc.loc[u, "fh_lower_mean_from_days"]),
+    "clear": None if pd.isna(_uc.loc[u, "fh_clearly_lower_from_days"]) else int(_uc.loc[u, "fh_clearly_lower_from_days"]),
+    "never": {k: float(r[c]) for r in [_ud[(_ud.unit_tokens == u) & np.isinf(_ud.days)].iloc[0]]
+              for k, c in (("diff", "mean_diff_$"), ("lo", "ci95_low_$"), ("hi", "ci95_high_$"), ("dense_cheaper", "dense_cheaper_n"))},
+    **{d: {l: {r.strategy: {"cost": float(r["cost_$"]), "rank": int(r["rank"])} for _, r in g2.iterrows()}
+           for l, g2 in g[g.design == d].groupby("lifetime")} for d in ("session", "turn")}} for u, g in _ul.groupby("unit_tokens")}
 N["evidence_w4000"] = float(pd.read_csv(root_ / "evidence_window_4000" / "evidence_summary_SIMULATED.csv")["all_turns_found_pct"].iloc[0])
 N["chat2112"] = scen_table(root_ / "chat_layout_block2112", "chat")["block_2112"]
 N["chat"] = scen_table(root_ / "chat_layout", "chat")

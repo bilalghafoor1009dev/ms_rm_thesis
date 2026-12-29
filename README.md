@@ -19,10 +19,13 @@ prefix caching, other price levels and the billing models of four providers.
 ### Main findings (simulated)
 
 - At DeepSeek's current prices (a cached token costs 2% of an uncached one), full history sends
-  6–13× more tokens than any other strategy yet is the **cheapest** per conversation
+  5–13× more tokens than any other strategy yet is the **cheapest** per conversation
   (US$0.027) when the cache persists between sessions.
 - That advantage is fragile. It is lost when more than about 1.6% of cache lookups fail, when the
   hit/miss price ratio is above about 3.5%, or when every session starts with a cold cache.
+- On the benchmark's own session gaps, with one call per session, the cache must last about 8 days
+  with 64-token cache units and about 12 days with 1,024-token units. With 2,112-token units, the
+  size measured on a real endpoint, full history is never the cheapest.
 - At DeepSeek's earlier launch price, and under the Anthropic, OpenAI and Google billing models,
   full history is never the cheapest strategy.
 - A sliding window that moves only every five sessions roughly halves the window's cost.
@@ -190,6 +193,7 @@ python scripts/lifetime_turn_level.py --session-calls experiments/v14/main/calls
 python scripts/evidence_check.py --sample main --report-dir reports/v14/evidence
 python scripts/paired_tests.py --reports reports/v14
 python scripts/lifetime_alternatives.py   # other settings (top-k, windows) by cache lifetime
+python scripts/lifetime_units.py          # the same lifetimes with 64, 1,024 and 2,112-token cache units
 ```
 
 A change that affects only some strategies needs only those to be simulated again;
