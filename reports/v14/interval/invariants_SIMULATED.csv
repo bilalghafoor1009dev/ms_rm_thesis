@@ -1,0 +1,11 @@
+label,check,n_rows,n_violations,passed,detail
+SIMULATED,baseline: 0 <= hit <= matched <= prompt_tokens,47830,0,True,
+SIMULATED,baseline: matched is a whole number of 64-token blocks,47830,0,True,
+SIMULATED,test_block_1024: 0 <= hit <= matched <= prompt_tokens,47830,0,True,
+SIMULATED,test_block_1024: matched is a whole number of 1024-token blocks,47830,0,True,
+SIMULATED,test_block_4096: 0 <= hit <= matched <= prompt_tokens,47830,0,True,
+SIMULATED,test_block_4096: matched is a whole number of 4096-token blocks,47830,0,True,
+SIMULATED,baseline: first call of every unit is a full miss (cold start),47830,0,True,
+SIMULATED,test_block_1024: first call of every unit is a full miss (cold start),47830,0,True,
+SIMULATED,test_block_4096: first call of every unit is a full miss (cold start),47830,0,True,
+SIMULATED,legacy hit + miss accounting: hit <= prompt,47830,0,True,

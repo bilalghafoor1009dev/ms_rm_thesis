@@ -1,0 +1,2 @@
+label,strategy,n_questions,all_sessions_visible_pct,n_with_turn_labels,context_tokens_mean,all_turns_found_pct,any_turn_found_pct,turn_recall_pct
+SIMULATED,rolling_window,114,4.385964912280701,114,3777.754385964912,5.263157894736842,7.017543859649122,4.18848167539267

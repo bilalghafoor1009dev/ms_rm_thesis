@@ -1,0 +1,36 @@
+# Cache lifetimes on the real timestamps of the sessions (reviewer request). ALL OUTPUTS ARE SIMULATED.
+primary: baseline
+
+defaults:
+  match: token_prefix
+  lookback: 4
+  block_tokens: 64
+  scope: unit
+
+scenarios:
+  baseline:
+    description: Main baseline (cache never expires), repeated as the reference for this run.
+
+  ttl_5m:
+    ttl_hours: 0.083333
+    description: Entries expire 5 minutes after last use, on the benchmark's session timestamps.
+
+  ttl_1h:
+    ttl_hours: 1
+    description: Entries expire 1 hour after last use, on the benchmark's session timestamps.
+
+  ttl_6h:
+    ttl_hours: 6
+    description: Entries expire 6 hours after last use, on the benchmark's session timestamps.
+
+  ttl_24h:
+    ttl_hours: 24
+    description: Entries expire 24 hours after last use, on the benchmark's session timestamps.
+
+  ttl_72h:
+    ttl_hours: 72
+    description: Entries expire 3 days after last use, on the benchmark's session timestamps.
+
+  ttl_168h:
+    ttl_hours: 168
+    description: Entries expire 7 days after last use, on the benchmark's session timestamps.

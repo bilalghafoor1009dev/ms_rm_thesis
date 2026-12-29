@@ -1,0 +1,36 @@
+{
+  "label": "SIMULATED",
+  "sample": "pilot",
+  "n_questions": 8,
+  "excluded_abstention": 2,
+  "strategies": [
+    "full_history",
+    "rolling_window",
+    "bm25",
+    "dense",
+    "hybrid"
+  ],
+  "strategy_params": {
+    "full_history": {},
+    "rolling_window": {
+      "window_tokens": 8000
+    },
+    "running_summary": {
+      "max_summary_tokens": 1500
+    },
+    "periodic_summary": {
+      "every_sessions": 5,
+      "max_summary_tokens": 1500
+    },
+    "bm25": {
+      "top_k": 10
+    },
+    "dense": {
+      "top_k": 10
+    },
+    "hybrid": {
+      "top_k": 10,
+      "rrf_k": 60
+    }
+  }
+}

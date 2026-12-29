@@ -34,6 +34,7 @@ import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 from tqdm import tqdm  # noqa: E402
 
+import cor.data as cor_data  # noqa: E402
 from cor.audit import sha256_file  # noqa: E402
 from cor.cachesim import (SIM_LABEL, ChatTemplateEncoder, NullLogger, RowCollector,  # noqa: E402
                           ScenarioClient, load_scenarios)
@@ -48,12 +49,14 @@ MODE = "sim_scenarios"
 _W = {}
 
 
-def _init_worker(cfg, scen_cfg):
+def _init_worker(cfg, scen_cfg, layout="single"):
+    cor_data.MARK_TURNS = layout == "chat"
     tc = TokenCounter(cfg["tokenizer"])
     if not tc.exact:
         raise RuntimeError("Exact tokenizer not available offline; run once with network to cache it.")
     scenarios = load_scenarios(scen_cfg)
-    client = ScenarioClient(cfg, tc, ChatTemplateEncoder(tc), scenarios, primary=scen_cfg.get("primary", "baseline"))
+    client = ScenarioClient(cfg, tc, ChatTemplateEncoder(tc), scenarios, primary=scen_cfg.get("primary", "baseline"),
+                            layout=layout)
     _W.update(cfg=cfg, tc=tc, client=client)
 
 
@@ -167,6 +170,8 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 2)))
     ap.add_argument("--bootstrap", type=int, default=2000)
+    ap.add_argument("--layout", choices=["single", "chat"], default="single",
+                    help="chat: every turn is its own message (src/cor/chatlayout.py)")
     ap.add_argument("--out")
     ap.add_argument("--report-dir")
     ap.add_argument("--from-calls", action="store_true",
@@ -201,7 +206,7 @@ def main():
         print(f"[{SIM_LABEL}] {len(units)} units x {len(scenarios)} scenarios | workers={args.workers} | no API calls")
         rows = []
         with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker,
-                                 initargs=(cfg, scen_cfg)) as ex:
+                                 initargs=(cfg, scen_cfg, args.layout)) as ex:
             futs = [ex.submit(_run, q, s, r) for q, s, r in units]
             for f in tqdm(as_completed(futs), total=len(futs)):
                 rows.extend(f.result())
@@ -224,7 +229,7 @@ def main():
         commit, dirty = None, None
     meta = {"label": SIM_LABEL, "note": "Simulated cache billing; no API calls; no accuracy measured.",
             "finished": time.strftime("%Y-%m-%d %H:%M:%S"), "seconds": round(time.time() - t0, 1),
-            "sample": args.sample, "n_questions": len(ids), "runs": args.runs,
+            "sample": args.sample, "layout": args.layout, "n_questions": len(ids), "runs": args.runs,
             "repriced_from_calls": args.from_calls, "strategies": args.strategies,
             "git_commit": commit, "git_dirty": dirty, "python": sys.version.split()[0],
             "tokenizer": cfg["tokenizer"], "prices_per_million": cfg["prices_per_million"],

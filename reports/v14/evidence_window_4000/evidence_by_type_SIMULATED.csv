@@ -1,0 +1,7 @@
+question_type,rolling_window
+knowledge-update,0.0
+multi-session,0.0
+single-session-assistant,5.0
+single-session-preference,10.0
+single-session-user,11.1
+temporal-reasoning,5.6

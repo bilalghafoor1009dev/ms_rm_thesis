@@ -2,8 +2,8 @@
 
 The main design makes ONE call per session and never lets the cache expire. This script replays
 the same questions with ONE CALL PER USER TURN and compares a cache that stays warm for the whole
-conversation with a cache that is EMPTY at the start of every session (sessions in the benchmark
-are days apart, so a real provider cache would have expired).
+conversation with a cache that is EMPTY at the start of every session. Lifetimes between these two
+extremes are applied to the benchmark's timestamps by scripts/lifetime_turn_level.py.
 
   python scripts/simulate_turn_level.py --sample pilot              # slow: ~5x more calls
   python scripts/simulate_turn_level.py --sample pilot --limit 2

@@ -6,10 +6,9 @@
 #   Google     aistudio.google.com/docs/pricing (+ docs/caching)
 #
 # write = multiplier on the miss price for prompt tokens written to the cache (1 = no write charge).
-# pattern = the simulated cache pattern that matches the provider's cache lifetime (TTL), given
-# that LongMemEval sessions are days apart:
-#   warm           cache survives between sessions (one call per user turn)
-#   cold_sessions  cache is empty at the start of every session (any TTL of 24 h or less)
+# pattern = the per-turn pattern shown in providers_SIMULATED.md (cold_sessions: empty cache at every
+# session start). LongMemEval sessions are a median of 3.4 hours apart, so this is the worst case and not
+# the documented lifetime. scripts/lifetime_turn_level.py applies each lifetime to the real gaps.
 providers:
   deepseek_v41_flash_offpeak:
     label: "DeepSeek V4.1-Flash (off-peak, since 10 Sep 2026)"

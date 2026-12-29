@@ -1,0 +1,25 @@
+# Cache units of 2,112 tokens, the size measured on NVIDIA's endpoint (every non-zero cached count in
+# experiments/nvidia_pilot is a multiple of 2,112). ALL OUTPUTS ARE SIMULATED.
+primary: baseline
+
+defaults:
+  match: token_prefix
+  lookback: 4
+  block_tokens: 2112
+  scope: unit
+
+scenarios:
+  baseline:
+    block_tokens: 64
+    description: Main baseline (64-token units), repeated as the reference for this run.
+
+  block_2112:
+    description: Units every 2,112 tokens, cache never expires.
+
+  block_2112_ttl_24h:
+    ttl_hours: 24
+    description: Units every 2,112 tokens, entries expire 24 hours after last use.
+
+  block_2112_ttl_72h:
+    ttl_hours: 72
+    description: Units every 2,112 tokens, entries expire 3 days after last use.

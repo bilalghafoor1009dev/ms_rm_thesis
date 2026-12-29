@@ -1,0 +1,5 @@
+strategy,answer_prompt_tokens_mean,min,max
+rolling_window_periodic,12116,7562,21116
+bm25_tail,2342,917,7978
+hybrid_tail,2167,890,4728
+dense_tail,1858,594,3736

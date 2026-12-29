@@ -1,6 +1,6 @@
 # NVIDIA FREE ENDPOINT RUN (build.nvidia.com). Same strategies, prompts, sample and settings as
-# config.yaml; only the model/provider differs. The endpoint reports cached_tokens (64-token
-# prefix blocks), so a full real run MEASURES cache hits. Prices below are DeepSeek's. Use with:
+# config.yaml; only the model/provider differs. The endpoint reports cached_tokens (2,112-token
+# units), so a full real run MEASURES cache hits. Prices below are DeepSeek's. Use with:
 #   python scripts/run.py --mode real --sample pilot --config config/nvidia_free.yaml --out experiments/nvidia_pilot
 model: nvidia/nemotron-3.5-lightning-30b-a3b   # DeepSeek V4/V4.1 Flash were retired on this endpoint (410 Gone)
 base_url: https://integrate.api.nvidia.com/v1/

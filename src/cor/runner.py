@@ -4,7 +4,7 @@ import threading
 import time
 import uuid
 
-from .data import build_sessions
+from .data import build_sessions, hours_since_epoch
 from .prompts import continuation_messages, make_nonce, question_messages
 from .strategies import make_strategy
 
@@ -42,13 +42,23 @@ def run_unit(q, strategy_name, run, client, cfg, tc, calls_log, answers_log, mod
             "latency": round(res.latency, 3), "model": res.model, "ts": time.time()})
         return res
 
+    def clock(hours):                    # simulator only: lets a cache lifetime use the real timestamps
+        if hasattr(client, "set_clock"):
+            client.set_clock(hours)
+
+    last = 0.0
     for i in range(len(sessions)):
         state["session"] = i + 1
+        if hasattr(client, "set_clock"):
+            last = hours_since_epoch(sessions[i].date)
+            clock(last)
         if not accuracy_only:
             call("continuation", continuation_messages(nonce, strat.context_for_session(i)))
         strat.after_session(i, call, nonce)
 
     state["session"] = len(sessions) + 1
+    if hasattr(client, "set_clock") and q.get("question_date"):
+        clock(max(last, hours_since_epoch(q["question_date"])))   # the question is asked after the last session
     ans = call("answer", question_messages(nonce, strat.context_for_question(q["question"]),
                                            q.get("question_date", ""), q["question"]))
     answers_log.write({

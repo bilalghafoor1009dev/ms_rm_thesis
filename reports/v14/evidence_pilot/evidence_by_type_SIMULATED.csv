@@ -1,0 +1,6 @@
+question_type,bm25,dense,full_history,hybrid,rolling_window
+knowledge-update,100.0,100.0,100.0,100.0,0.0
+multi-session,100.0,100.0,100.0,100.0,0.0
+single-session-assistant,100.0,100.0,100.0,100.0,0.0
+single-session-user,100.0,100.0,100.0,100.0,0.0
+temporal-reasoning,0.0,0.0,100.0,0.0,0.0

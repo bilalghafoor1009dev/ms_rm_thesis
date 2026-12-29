@@ -208,14 +208,73 @@ if accp and accp.exists():
     at = pd.read_csv(accp / "accuracy_cost_per_correct.csv").set_index("strategy")
     aj = pd.read_csv(accp / "judged_answers.csv")
     nonabs = aj[~aj.abstention]
+    # simulated cost of the same ten conversations, from the pilot run with the current settings
+    _pp = pd.read_csv(rep.parent / "pilot" / "scenario_summary_SIMULATED.csv")
+    _pp = _pp[_pp.scenario == "baseline"].set_index("strategy")["cost_cache_per_q_$"]
+    _pc = {s: float(_pp[s]) for s in at.index}
     N["acc_pilot"] = {"meta": am,
                       "correct": {s: int(r.correct) for s, r in at.iterrows()},
                       "n": {s: int(r.n) for s, r in at.iterrows()},
-                      "cost": {s: float(r.sim_cost_per_conv) for s, r in at.iterrows()},
-                      "cpc": {s: float(r.cost_per_correct) for s, r in at.iterrows()},
+                      "cost": _pc,
+                      "cpc": {s: _pc[s] * int(r.n) / int(r.correct) for s, r in at.iterrows()},
                       "correct_nonabs": {s: int(g.correct.sum()) for s, g in nonabs.groupby("strategy")},
                       "n_nonabs": int(nonabs.qid.nunique()),
                       "temporal_correct": int(aj[aj.question_type == "temporal-reasoning"].correct.sum())}
+
+
+# cache lifetimes on the real session gaps, chat layout, coarse units, retrieval depth, rewrite interval
+def scen_table(folder, layout="single"):
+    m = json.loads((folder / "run_meta.json").read_text(encoding="utf-8"))
+    assert m["prices_per_million"] == P and m["n_questions"] == N["n_questions"] and m["layout"] == layout, folder
+    d = pd.read_csv(folder / "scenario_summary_SIMULATED.csv")
+    i = pd.read_csv(folder / "invariants_SIMULATED.csv")
+    assert i.passed.all(), f"{folder}: invariant violated"
+    return {sc: {s: {"cost": float(r["cost_cache_per_q_$"]), "hit_rate": float(r["cache_hit_rate_%"]),
+                     "input": float(r["input_tokens_per_q"]), "rank": int(r["rank_cache"])}
+                 for s, r in g.set_index("strategy").iterrows()}
+            for sc, g in d.groupby("scenario") if sc != "legacy_original_simclient"}
+
+
+root_ = rep.parent
+N["gaps"] = json.loads((root_ / "lifetime" / "session_gaps.json").read_text())
+N["life"] = {}
+for k in ("session", "turnlevel"):
+    d = pd.read_csv(root_ / "lifetime" / f"{k}_lifetimes_SIMULATED.csv")
+    N["life"][k] = {l: {s: {"cost": float(r["cost_cache_per_q_$"]), "rank": int(r["rank_cache"]), "hit_rate": float(r["cache_hit_rate_%"])}
+                        for s, r in g.set_index("strategy").iterrows()} for l, g in d.groupby("lifetime")}
+_fd = pd.read_csv(root_ / "lifetime" / "fh_vs_dense_by_lifetime_SIMULATED.csv").set_index("lifetime")
+N["fh_dense"] = {k: {"diff": float(r["mean_diff_$"]), "lo": float(r["ci95_low_$"]), "hi": float(r["ci95_high_$"]),
+                     "share": float(r["fh_cheaper_share_%"])} for k, r in _fd.iterrows()}
+_pl = pd.read_csv(root_ / "lifetime" / "provider_lifetimes_SIMULATED.csv")
+_pl["life"] = _pl.lifetime_h.map(lambda v: "never" if pd.isna(v) else f"{v:g}")
+N["prov_life"] = {dn: {pv: {l: {s: {"best": float(r["cost_best_$"]), "on": float(r["cost_cache_on_$"]), "off": float(r["cost_cache_off_$"]), "rank": int(r["rank"])}
+                                for s, r in g3.set_index("strategy").iterrows()} for l, g3 in g2.groupby("life")}
+                       for pv, g2 in g1.groupby("provider")} for dn, g1 in _pl.groupby("design")}
+_ac = pd.read_csv(root_ / "lifetime" / "alternatives_crossings_SIMULATED.csv").set_index("alternative")
+N["cross"] = {a: {"mean": None if pd.isna(r.fh_lower_mean_from_days) else int(r.fh_lower_mean_from_days),
+                  "clear": None if pd.isna(r.fh_clearly_lower_from_days) else int(r.fh_clearly_lower_from_days)} for a, r in _ac.iterrows()}
+_ol = pd.read_csv(root_ / "lifetime" / "other_settings_lifetimes_SIMULATED.csv")
+N["other_life"] = {d: {s: dict(zip(g2.lifetime, g2["cost_$"])) for s, g2 in g.groupby("strategy")} for d, g in _ol.groupby("design")}
+N["answerable"] = {int(r.days): {"lo": float(r["ci95_low_$"]), "hi": float(r["ci95_high_$"]), "fh": float(r["fh_$"]), "dense": float(r["dense_$"])}
+                   for _, r in pd.read_csv(root_ / "lifetime" / "answerable_by_lifetime_SIMULATED.csv").iterrows()}
+N["evidence_w4000"] = float(pd.read_csv(root_ / "evidence_window_4000" / "evidence_summary_SIMULATED.csv")["all_turns_found_pct"].iloc[0])
+N["chat2112"] = scen_table(root_ / "chat_layout_block2112", "chat")["block_2112"]
+N["chat"] = scen_table(root_ / "chat_layout", "chat")
+N["b2112"] = scen_table(root_ / "block2112")
+N["topk"] = {}
+for k in (5, 20, 50):
+    c = scen_table(root_ / "sensitivity" / f"topk_{k}")["baseline"]
+    e = pd.read_csv(root_ / f"evidence_topk_{k}" / "evidence_summary_SIMULATED.csv").set_index("strategy")
+    u_ = pd.read_csv(root_ / "sensitivity" / f"topk_{k}" / "unit_tokens_SIMULATED.csv")
+    u_ = u_[u_.scenario == "baseline"].groupby("strategy")[["hit", "miss", "out", "matched"]].mean()
+    f_ = ut[ut.scenario == "baseline"].groupby("strategy")[["hit", "miss", "out", "matched"]].mean().loc["full_history"]
+    N["topk"][str(k)] = {s: {**c[s], "all": float(e.loc[s, "all_turns_found_pct"]),
+                             "r_star": float(((u_.loc[s, "miss"] - f_.miss) + (u_.loc[s, "out"] - f_.out) * R_OUT) / (f_.hit - u_.loc[s, "hit"])),
+                             "p_star": float((c[s]["cost"] - N["scen"]["baseline"]["full_history"]["cost"]) * 1e6
+                                             / ((f_.matched - u_.loc[s, "matched"]) * (P["miss"] - P["hit"])))}
+                         for s in ("bm25", "dense", "hybrid")}
+N["rewrite"] = {str(k): {sc: v["periodic_summary"]["cost"] for sc, v in scen_table(root_ / "sensitivity" / f"rewrite_{k}").items()} for k in (3, 10)}
+
 # real cache hits on NVIDIA's free endpoint vs the simulator, same units (free, measured)
 N["nv"] = {}
 if nvv and nvv.exists():
@@ -226,6 +285,13 @@ if nvv and nvv.exists():
     if (nvv / "accuracy.csv").exists():
         na = pd.read_csv(nvv / "accuracy.csv").set_index("strategy")
         N["nv"]["acc"] = {k: {"correct": int(r.correct), "n": int(r.n), "correct_abs": int(r.correct_abs)} for k, r in na.iterrows()}
+        N["nv"]["acc_common"] = {k: int(r.correct_common) for k, r in na.iterrows()}
+    # dense retrieval minus full history, per question, with the measured hit shares
+    nu = pd.read_csv(nvv / "real_vs_sim_by_unit.csv").pivot(index="qid", columns="strategy", values="cost_measured_share")
+    nd = (nu["full_history"] - nu["dense"]).to_numpy()
+    nb = nd[np.random.default_rng(0).integers(0, len(nd), (10000, len(nd)))].mean(axis=1)
+    N["nv"]["fh_minus_dense"] = {"mean": float(nd.mean()), "lo": float(np.percentile(nb, 2.5)), "hi": float(np.percentile(nb, 97.5)),
+                                 "n_dense_cheaper": int((nd > 0).sum()), "n": int(len(nd))}
     if (nvv / "expiry.csv").exists():
         N["nv"]["ex"] = pd.read_csv(nvv / "expiry.csv").to_dict("records")
 (out / "numbers.json").write_text(json.dumps(N, indent=1, default=str))
@@ -278,7 +344,7 @@ ax.set_xlim(0, max(C[s]["cost"] for s in order) * 1.12)
 style(ax)
 ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=BLUE, ms=8),
                    plt.Line2D([], [], marker="D", ls="", color=ORANGE, ms=7)],
-          labels=["Baseline cache (as documented)", "Conservative cache"], loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, frameon=False, fontsize=9)
+          labels=["Baseline cache (assumed)", "Conservative cache"], loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=2, frameon=False, fontsize=9)
 fh = order.index("full_history")
 ax.annotate("full history moves from\ncheapest to " + {7: "most expensive", 6: "second most expensive"}.get(C["full_history"]["rank"], f"rank {C['full_history']['rank']} of 7"), xy=(C["full_history"]["cost"], y[fh]),
             xytext=(C["full_history"]["cost"] * 0.50, y[fh] - 1.6), fontsize=8.5, color=MUTED,
@@ -311,11 +377,12 @@ for i in range(1, len(lab)):
     lab[i][0] = max(lab[i][0], lab[i - 1][0] + gap)
 for (v, s), (y0, _) in zip(lab, ends):             # leader line from each line's end to its label
     col = INK if s == "full_history" else MUTED
-    ax.plot([15.0, 15.6, 16.1], [y0, y0, v], color=col, lw=0.7, clip_on=False)
-    ax.plot([15.0], [y0], marker="o", ms=3, color=BLUE if s == "full_history" else GREY, clip_on=False, zorder=4)
-    ax.text(16.25, v, SHORT[s], va="center", fontsize=8.5, color=col)
+    ax.plot([22.0, 22.4, 22.9], [y0, y0, v], color=col, lw=0.7, clip_on=False)
+    ax.plot([22.0], [y0], marker="o", ms=3, color=BLUE if s == "full_history" else GREY, clip_on=False, zorder=4)
+    ax.text(23.1, v, SHORT[s], va="center", fontsize=8.5, color=col, clip_on=False)
 ax.axvline(2, color=MUTED, lw=0.8, ls="--")
-ax.text(2.2, ax.get_ylim()[1] * 0.97, "configured\nprice (2%)", fontsize=8, color=MUTED, va="top")
+ax.text(2.2, ax.get_ylim()[1] * 0.97, "configured\nprice (2%)", fontsize=8, color=MUTED, va="top", zorder=6,
+        bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8})
 rd = N["r_hit_star"].get("dense")
 if rd and 0 < rd < 0.15:
     ax.axvline(rd * 100, color=ORANGE, lw=0.8, ls=":")
@@ -335,29 +402,40 @@ ax.spines["left"].set_visible(False)
 fig.savefig(fig_dir / "fig5_price_ratio.png")
 plt.close(fig)
 
-# Fig 6: replay patterns, slope-style small multiples of rank
-pats = [("session_warm", "One call per session,\ncache never expires\n(main design)"),
-        ("session_cold", "One call per session,\ncold cache at\neach session"),
-        ("warm", "One call per turn,\ncache never expires"),
-        ("cold_sessions", "One call per turn,\ncold cache at\neach session")]
-pats = [p for p in pats if p[0] in N["turn"]]
-fig, axs = plt.subplots(1, len(pats), figsize=(7.4, 3.5), sharey=True, gridspec_kw={"wspace": 0.08})
-mx = max(N["turn"][k][s]["cost"] for k, _ in pats for s in order)
-for ax, (k, title) in zip(axs, pats):
-    for i, s in zip(y, order):
-        v = N["turn"][k][s]["cost"]
-        ax.barh(i, v, height=0.62, color=BLUE if s == "full_history" else (ORANGE if "summary" in s else GREY))
-        ax.text(v + mx * 0.02, i, f"{v:.3f}", va="center", fontsize=7.5, color=INK)
-    ax.set_title(title, fontsize=8.5, color=INK, loc="left")
-    ax.set_xlim(0, mx * 1.35)
-    ax.set_xticks([])
-    style(ax)
-    ax.grid(False)
-    ax.spines["bottom"].set_visible(False)
-axs[0].set_yticks(y, labels)
-fig.text(0.5, -0.02, "Simulated cost per conversation (US$); blue = full history, orange = summarisation",
-         ha="center", fontsize=8.5, color=MUTED)
-fig.savefig(fig_dir / "fig6_replay_patterns.png")
+# Fig 6: cost against cache lifetime, both call patterns
+LT = [("ttl_5m", "5 min"), ("ttl_1h", "1 h"), ("ttl_6h", "6 h"), ("ttl_12h", "12 h"), ("ttl_24h", "1 d"), ("ttl_48h", "2 d"),
+      ("ttl_72h", "3 d"), ("ttl_168h", "7 d"), ("ttl_336h", "14 d"), ("never", "never")]
+COL = {"full_history": BLUE, "dense": "#1F1F1F", "periodic_summary": ORANGE}
+fig, axs = plt.subplots(1, 2, figsize=(7.6, 3.7), sharey=True, gridspec_kw={"wspace": 0.62})
+for ax, (k, title) in zip(axs, [("session", "One call per session"), ("turnlevel", "One call per user turn")]):
+    ends = []
+    for s in order:
+        v = [N["life"][k][l][s]["cost"] for l, _ in LT]
+        hl = s in COL
+        ax.plot(range(len(LT)), v, color=COL.get(s, GREY), lw=2.2 if s == "full_history" else (1.7 if hl else 1.1), zorder=3 if hl else 2,
+                marker="o" if hl else None, ms=3.5)
+        ends.append([np.log(v[-1]), s])
+    ends.sort()
+    lab = [e[0] for e in ends]
+    step = 0.17
+    for q_ in range(1, len(lab)):
+        lab[q_] = max(lab[q_], lab[q_ - 1] + step)
+    sh = (sum(lab) - sum(e[0] for e in ends)) / len(lab)
+    for v_, (y0, s) in zip(lab, ends):
+        ax.plot([len(LT) - 1, len(LT) - 0.55], [np.exp(y0), np.exp(v_ - sh)], color=MUTED, lw=0.6, clip_on=False)
+        ax.text(len(LT) - 0.45, np.exp(v_ - sh), SHORT[s].replace(" retrieval", ""), va="center", fontsize=7.8, color=INK if s in COL else MUTED)
+    ax.set_yscale("log")
+    ax.set_ylim(0.02, 0.6)
+    ax.set_yticks([0.02, 0.05, 0.1, 0.2, 0.5], ["0.02", "0.05", "0.10", "0.20", "0.50"])
+    ax.minorticks_off()
+    ax.set_xticks(range(len(LT)), [t for _, t in LT], rotation=45, ha="right", fontsize=8)
+    ax.set_title(title, fontsize=9.5, color=INK, loc="left")
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Cache lifetime", fontsize=9)
+axs[0].set_ylabel("Simulated cost per conversation\n(US$, log scale)", fontsize=9)
+axs[1].tick_params(axis="y", labelleft=True)
+fig.savefig(fig_dir / "fig6_lifetimes.png")
 plt.close(fig)
 
 # Fig 2: methodology diagram (four stages left to right, validation checks underneath)
@@ -408,15 +486,15 @@ x, w_ = COLS[2][:2]
 RX = 53.0                                   # route from the model call up to the simulator
 ax.plot([COLS[1][0] + COLS[1][1] + 0.4, RX, RX], [16, 16, 45], color="#555555", lw=1.0)
 arrow(RX, 45, x - 0.4, 45)
-box(x, 36, w_, 18.5, "Prefix-cache simulator\nlongest shared prefix,\nwhole 64-token units\n\n3 scenarios: optimistic,\nbaseline, conservative\n+ 7 assumption tests", hl=True)
+box(x, 36, w_, 18.5, "Prefix-cache simulator\nlongest shared prefix,\n64-token units (assumed)\n\n3 scenarios, 8 assumption\ntests, 10 cache lifetimes,\n2 message layouts", hl=True)
 box(x, 17, w_, 15, "Cost per call\nhits × p_hit\n+ misses × p_miss\n+ output × p_out\n\nDeepSeek prices,\nre-priced for 4 providers", fs=7.9)
 arrow(x + w_ / 2, 35.6, x + w_ / 2, 32.4)
 # 4 Analysis
 x, w_ = COLS[3][:2]
 items = ["Cost ranking of the seven\nstrategies (paired bootstrap)",
          "Break-even points: failed\nlookups, cached price ratio",
-         "Call patterns and\ncache expiry",
-         "Sensitivity: summary, window,\nlayouts, unit interval"]
+         "Call patterns and cache\nlifetimes (benchmark dates)",
+         "Sensitivity: summaries,\nwindow, top-k, layouts, units"]
 ys = [47.5, 38.5, 29.5, 20.5]
 for yy, t in zip(ys, items):
     box(x, yy, w_, 6.5, t, fs=7.7)
@@ -431,7 +509,7 @@ ax.text(2.2, 7.9, "Validation", fontsize=9, fontweight="bold", color=ORANGE, va=
 vals = [(1.5, "Input audit\nchronology, leaks, schedules"),
         (26, "Evidence check\nis the answer still in the prompt?"),
         (54.5, "Real endpoint (NVIDIA)\nmeasured cache hits, expiry"),
-        (77.5, "Accuracy pilot\n10 questions, LLM judge")]
+        (77.5, "Accuracy pilots (Appendix C)\n10 questions, LLM judge")]
 for vx, t in vals:
     box(vx, 1.3, 21, 5.2, t, fs=7.5, dashed=True)
 arrow(10.5, 23.6, 11, 6.9, dashed=True)

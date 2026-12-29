@@ -1,0 +1,20 @@
+{
+  "label": "MEASURED_ACCURACY_x_SIMULATED_COST",
+  "sample": "pilot",
+  "n_questions": 10,
+  "n_abstention": 2,
+  "answer_model": "gemini-3.5-flash-lite",
+  "judge_model": "gemini-3.1-flash-lite",
+  "judge_prompts": "LongMemEval official evaluate_qa.get_anscheck_prompt",
+  "temperature": 0,
+  "runs": 1,
+  "accuracy_only": true,
+  "n_answer_calls": 631,
+  "hand_check": {
+    "n": 7,
+    "agreement": 1.0,
+    "kappa": 1.0
+  },
+  "cost": "simulated DeepSeek V4.1-Flash off-peak (0.003/0.15/0.60 per 1M), baseline cache scenario, same 10 questions (reports/offline7/pilot/unit_tokens_SIMULATED.csv)",
+  "dates": "2026-12-21"
+}

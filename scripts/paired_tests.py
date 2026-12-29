@@ -99,7 +99,10 @@ def main():
 
     # 2. sensitivity runs: changed strategy vs every unchanged strategy, paired on the same questions
     changed = {"summary_500": ["periodic_summary", "running_summary"],
+               "summary_1000": ["periodic_summary", "running_summary"],
                "summary_1500": ["periodic_summary", "running_summary"],
+               "topk_5": ["bm25", "dense", "hybrid"], "topk_20": ["bm25", "dense", "hybrid"],
+               "topk_50": ["bm25", "dense", "hybrid"], "rewrite_3": ["periodic_summary"], "rewrite_10": ["periodic_summary"],
                "window_4000": ["rolling_window"], "window_16000": ["rolling_window"]}
     rows = []
     for run, strats in changed.items():

@@ -1,0 +1,7 @@
+question_type,bm25,dense,hybrid
+knowledge-update,70.0,55.0,75.0
+multi-session,16.7,27.8,38.9
+single-session-assistant,60.0,65.0,65.0
+single-session-preference,15.0,55.0,35.0
+single-session-user,88.9,88.9,94.4
+temporal-reasoning,61.1,27.8,55.6

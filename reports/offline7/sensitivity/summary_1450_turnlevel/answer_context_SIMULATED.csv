@@ -1,0 +1,8 @@
+strategy,answer_prompt_tokens_mean,min,max,share_of_full_history_%
+full_history,104762,102184,106724,100.0
+rolling_window,7935,6686,8193,7.6
+periodic_summary,5203,1095,15843,5.0
+bm25,2342,917,7978,2.2
+hybrid,2167,893,4728,2.1
+dense,1858,595,3735,1.8
+running_summary,1106,1094,1151,1.1

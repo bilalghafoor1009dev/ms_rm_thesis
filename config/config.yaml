@@ -42,5 +42,5 @@ embedding:
 # ---- Simulator only (free dry runs) ----
 sim:
   cache_block_tokens: 64      # cache hits counted in whole blocks
-  output_tokens: {continuation: 100, answer: 30, summary: 1000}
+  output_tokens: {continuation: 100, answer: 30, summary: 1450}   # real summaries averaged about 1,260-1,450 tokens (cap 1,500)
   latency_s: 0.0

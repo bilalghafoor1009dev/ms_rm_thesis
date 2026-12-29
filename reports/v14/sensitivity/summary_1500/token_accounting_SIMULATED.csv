@@ -1,0 +1,7 @@
+label,strategy,kind,n_calls,exact_prompt_tokens,legacy_prompt_tokens,mean_diff_per_call,min_diff,max_diff,rel_diff_%,baseline_hit_tokens,legacy_hit_tokens,calls_with_hit_diff,max_abs_hit_diff
+SIMULATED,periodic_summary,answer,120,684436,685036,-5.0,-5,-5,-0.08758663778253989,638144.0,638336,3,64.0
+SIMULATED,periodic_summary,continuation,5736,45371566,45400246,-5.0,-5,-5,-0.06317146387268474,30843776.0,30870400,416,64.0
+SIMULATED,periodic_summary,summary,1102,13681356,13686866,-5.0,-5,-5,-0.040257572478608325,0.0,0,0,0.0
+SIMULATED,running_summary,answer,120,192709,193309,-5.0,-5,-5,-0.31038389314517173,0.0,64,1,64.0
+SIMULATED,running_summary,continuation,5736,21422748,21451428,-5.0,-5,-5,-0.1336973930127169,6272.0,9920,57,64.0
+SIMULATED,running_summary,summary,5736,21686484,21715164,-5.0,-5,-5,-0.13207360533864723,6208.0,7040,13,64.0

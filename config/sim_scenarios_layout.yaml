@@ -1,0 +1,57 @@
+# Matching rules, unit sizes and lifetimes for the native chat layout (reviewer request). ALL OUTPUTS ARE SIMULATED.
+primary: baseline
+
+defaults:
+  match: token_prefix
+  lookback: 4
+  block_tokens: 64
+  scope: unit
+
+scenarios:
+  baseline:
+    description: Main baseline (cache never expires), repeated as the reference for this run.
+
+  conservative:
+    build_lag: 1
+    p_lookup_fail: 0.10
+    description: Previous prompt not yet cached and 10% of lookups fail.
+
+  test_message_boundary:
+    match: message_boundary
+    description: Reuse only whole messages.
+
+  test_request_prefix:
+    match: request_prefix
+    description: Reuse only if an entire earlier request is a prefix.
+
+  test_block_1024:
+    block_tokens: 1024
+    description: Prefix units every 1,024 tokens.
+
+  test_block_4096:
+    block_tokens: 4096
+    description: Prefix units every 4,096 tokens.
+
+  ttl_5m:
+    ttl_hours: 0.083333
+    description: Entries expire 5 minutes after last use, on the benchmark's session timestamps.
+
+  ttl_1h:
+    ttl_hours: 1
+    description: Entries expire 1 hour after last use, on the benchmark's session timestamps.
+
+  ttl_6h:
+    ttl_hours: 6
+    description: Entries expire 6 hours after last use, on the benchmark's session timestamps.
+
+  ttl_24h:
+    ttl_hours: 24
+    description: Entries expire 24 hours after last use, on the benchmark's session timestamps.
+
+  ttl_72h:
+    ttl_hours: 72
+    description: Entries expire 3 days after last use, on the benchmark's session timestamps.
+
+  ttl_168h:
+    ttl_hours: 168
+    description: Entries expire 7 days after last use, on the benchmark's session timestamps.

@@ -16,6 +16,7 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from cor.config import load_config
@@ -23,7 +24,7 @@ from cor.config import load_config
 ORDER = ["full_history", "rolling_window", "running_summary", "periodic_summary", "bm25", "dense", "hybrid"]
 
 
-def real_units(run_dir):
+def real_units(run_dir, block=64):
     run_dir = Path(run_dir)
     ans = [json.loads(line) for line in open(run_dir / "answers.jsonl")]
     keep = {(a["qid"], a["strategy"], str(a["run"]), a["attempt"]) for a in ans}
@@ -34,7 +35,12 @@ def real_units(run_dir):
     calls = calls.sort_values("ts")
     calls["gap_s"] = calls.groupby(["qid", "strategy"]).ts.diff()   # seconds since the unit's previous call
     calls["lost"] = (calls.hit == 0) & calls.duplicated(["qid", "strategy"])   # no hit, not the first call
-    g = calls.groupby(["qid", "strategy"]).agg(real_lost=("lost", "sum"),real_hit=("hit", "sum"), real_miss=("miss", "sum"),
+    # a hit was possible only if the previous prompt filled at least one cache block
+    prev = calls.assign(n=calls.hit + calls.miss).groupby(["qid", "strategy"]).n.shift()
+    calls["possible"] = prev >= block
+    calls["lost_possible"] = calls.lost & calls.possible
+    g = calls.groupby(["qid", "strategy"]).agg(real_lost=("lost", "sum"), real_possible=("possible", "sum"),
+                                               real_lost_possible=("lost_possible", "sum"), real_hit=("hit", "sum"), real_miss=("miss", "sum"),
                                                real_out=("out", "sum"), real_calls=("hit", "size"),
                                                max_gap_s=("gap_s", "max"),
                                                lost_max_gap_s=("gap_s", lambda x: x[calls.loc[x.index, "lost"]].max()),
@@ -58,9 +64,12 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    real = real_units(args.run)
+    allc = pd.DataFrame([json.loads(line) for line in open(Path(args.run) / "calls.jsonl")])
+    pos = allc.hit[allc.hit > 0].astype(int)
+    block = int(np.gcd.reduce(pos.to_numpy()))     # the endpoint's cache block, from its own counts
+    real = real_units(args.run, block)
     sim = pd.read_csv(args.sim)
-    sim = sim[(sim.scenario == args.scenario) & (sim.role == "scenario")]
+    sim = sim[sim.scenario == args.scenario]
     sim = sim[["qid", "question_type", "strategy", "hit", "miss", "out", "n_calls"]].rename(
         columns={"hit": "sim_hit", "miss": "sim_miss", "out": "sim_out", "n_calls": "sim_calls"})
     u = real.merge(sim, on=["qid", "strategy"], how="inner")
@@ -81,7 +90,9 @@ def main():
                      "max_abs_unit_diff_pp": 100 * (d.real_share - d.sim_share).abs().max(),
                      "cost_sim": d.cost_sim.mean(), "cost_measured_share": d.cost_measured_share.mean(),
                      "real_calls": d.real_calls.sum(), "sim_calls": d.sim_calls.sum(),
-                     "calls_no_hit_after_first": d.real_lost.sum()})
+                     "calls_no_hit_after_first": d.real_lost.sum(),
+                     "calls_hit_possible": d.real_possible.sum(),
+                     "calls_no_hit_though_possible": d.real_lost_possible.sum()})
     sm = pd.DataFrame(rows)
     sm["order"] = sm.strategy.map({s: i for i, s in enumerate(ORDER)})
     sm = sm.sort_values("order").drop(columns="order")
@@ -95,10 +106,8 @@ def main():
     sm["rank_measured_common"] = sm.strategy.map(common.cost_measured_share.rank().to_dict())
     sm.to_csv(out / "real_vs_sim_summary.csv", index=False)
 
-    allc = pd.DataFrame([json.loads(line) for line in open(Path(args.run) / "calls.jsonl")])
-    hits = allc.hit[allc.hit > 0]
     meta = {"run": args.run, "model": sorted(real.model.unique().tolist()),
-            "cached_counts_multiple_of_64": float((hits % 64 == 0).mean()) if len(hits) else None,
+            "cache_block_tokens": block, "n_nonzero_cached_counts": int(len(pos)),
             "max_prompt_tokens": int((allc.hit + allc.miss).max()),
             "sim_file": args.sim, "scenario": args.scenario, "prices": p,
             "n_units": int(len(u)), "n_questions": int(u.qid.nunique()),
@@ -122,7 +131,7 @@ def main():
                           "controls_all_hit": bool((ex.control_hit_share > 0.5).all()),
                           "monotone": bool(alive.max() < gone.min())}
     if args.repeat:
-        r2 = real_units(args.repeat)
+        r2 = real_units(args.repeat, block)
         rep = real.merge(r2, on=["qid", "strategy"], suffixes=("_a", "_b"))
         rep["diff_pp"] = 100 * (rep.real_share_a - rep.real_share_b)
         rep[["qid", "strategy", "real_share_a", "real_share_b", "diff_pp"]].to_csv(
@@ -138,6 +147,7 @@ def main():
                     "correct": sum(bool(x["autoeval_label"]["label"]) for x in lab),
                     "correct_abs": sum(bool(x["autoeval_label"]["label"]) for x in lab
                                        if x["question_id"].endswith("_abs")),
+                    "correct_common": sum(bool(x["autoeval_label"]["label"]) for x in lab if x["question_id"] in set(full_q)),
                     "judge": lab[0]["autoeval_label"]["model"] if lab else None})
     if acc:
         pd.DataFrame(acc).to_csv(out / "accuracy.csv", index=False)

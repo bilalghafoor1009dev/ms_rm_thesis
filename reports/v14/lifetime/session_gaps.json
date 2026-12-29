@@ -1,0 +1,20 @@
+{
+  "label": "DATA",
+  "n_gaps": 5616,
+  "median_h": 3.4333333333488554,
+  "p90_h": 22.675000000017462,
+  "max_h": 827.2000000000116,
+  "share_within_5m_%": 3.596866096866097,
+  "share_within_1h_%": 26.549145299145298,
+  "share_within_6h_%": 64.26282051282051,
+  "share_within_12h_%": 80.87606837606837,
+  "share_within_24h_%": 90.5448717948718,
+  "share_within_48h_%": 94.14173789173789,
+  "share_within_72h_%": 96.13603988603988,
+  "share_within_168h_%": 98.43304843304843,
+  "share_within_336h_%": 99.59045584045583,
+  "n_one_day_histories": 17,
+  "median_h_without_one_day": 4.5,
+  "median_span_days": 10.566666666666908,
+  "rule_vs_simulator_max_rel_diff": 0.006848739736105114
+}

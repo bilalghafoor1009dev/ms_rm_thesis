@@ -1,0 +1,11 @@
+label,schedule,scenario,strategy,n_questions,calls_per_q,input_tokens_per_q,cache_hit_rate_%,cost_cache_per_q_$,cost_nocache_per_q_$,rank_cache
+SIMULATED,"per turn, cache never expires",warm,periodic_summary,120,255.34166666666667,1781608.3833333333,86.36861020607942,0.0637619487,0.2899582575,1
+SIMULATED,"per turn, cache never expires",warm,running_summary,120,293.9583333333333,818241.1583333333,56.994770052459785,0.11049553774999998,0.17904967375,2
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,periodic_summary,120,255.34166666666667,1781608.3833333333,72.43064256274127,0.10026498870000002,0.2899582575,1
+SIMULATED,"per turn, cold cache at each session start",cold_sessions,running_summary,120,293.9583333333333,818241.1583333333,56.988643089421714,0.11050290735,0.17904967375,2
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,periodic_summary,120,255.34166666666667,1781608.3833333333,49.13066239407289,0.1612868055,0.2899582575,2
+SIMULATED,"per turn, cold start + conservative cache",cold_sessions_conservative,running_summary,120,293.9583333333333,818241.1583333333,36.624997037599115,0.13499659615,0.17904967375,1
+SIMULATED,"per session, cache never expires (main design)",session_warm,periodic_summary,120,,471806.88333333336,51.933903889278426,0.0431479557,0.0791670325,1
+SIMULATED,"per session, cold cache at each session start",session_cold,periodic_summary,120,,471806.88333333336,0.0,0.0791670325,0.0791670325,2
+SIMULATED,"per session, cache never expires (main design)",session_warm,running_summary,120,,313796.51666666666,0.005438768679767053,0.0786329687,0.07863547750000001,2
+SIMULATED,"per session, cold cache at each session start",session_cold,running_summary,120,,313796.51666666666,0.0,0.07863547750000001,0.07863547750000001,1

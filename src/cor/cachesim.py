@@ -41,6 +41,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from .chatlayout import plain, to_chat
 from .client import LLMResult, SimClient
 
 SIM_LABEL = "SIMULATED"
@@ -58,6 +59,7 @@ class CacheScenario:
     p_lookup_fail: float = 0.0
     scope: str = "unit"
     expire_between_sessions: bool = False   # cache is empty at the start of every session (TTL expired)
+    ttl_hours: float | None = None  # entry lifetime since last use, on the sessions' real timestamps (None = never)
     role: str = "scenario"          # scenario | assumption_test
     description: str = ""
 
@@ -72,6 +74,8 @@ class CacheScenario:
             raise ValueError(f"{self.name}: lookback must be >= 1 or null")
         if self.build_lag < 0:
             raise ValueError(f"{self.name}: build_lag must be >= 0")
+        if self.ttl_hours is not None and self.ttl_hours <= 0:
+            raise ValueError(f"{self.name}: ttl_hours must be > 0 or null")
         if not 0.0 <= self.p_lookup_fail <= 1.0:
             raise ValueError(f"{self.name}: p_lookup_fail must be in [0, 1]")
 
@@ -108,6 +112,8 @@ class PrefixCache:
     def __init__(self, scenario: CacheScenario):
         self.s = scenario
         self.store: dict[str, list[np.ndarray]] = {}
+        self.times: dict[str, list[float]] = {}     # when each stored prompt was sent (hours)
+        self.now = 0.0
 
     def _key(self, unit_key):
         return unit_key if self.s.scope == "unit" else "*"
@@ -125,6 +131,11 @@ class PrefixCache:
         """The cache holds the last `lookback` prompts; the newest `build_lag` of those are not
         usable yet. So a lagged scenario's candidates are always a subset of the unlagged ones."""
         prev = self.store.get(self._key(unit_key), [])
+        if self.s.ttl_hours is not None:
+            # a prefix is refreshed by every prompt that contains it, and each such prompt is stored
+            # with its own time, so an entry's age is simply the time since it was sent
+            times = self.times.get(self._key(unit_key), [])
+            prev = [p for p, t in zip(prev, times) if self.now - t <= self.s.ttl_hours + 1e-9]
         if self.s.lookback is not None:
             prev = prev[-self.s.lookback:]
         return prev[: len(prev) - self.s.build_lag] if self.s.build_lag else prev
@@ -137,17 +148,22 @@ class PrefixCache:
         hit = matched * (1.0 - self.s.p_lookup_fail)
         prev = self.store.setdefault(self._key(unit_key), [])
         prev.append(ids)
+        times = self.times.setdefault(self._key(unit_key), [])
+        times.append(self.now)
         if self.s.lookback is not None and len(prev) > self.s.lookback:   # bound memory
             del prev[: len(prev) - self.s.lookback]
+            del times[: len(times) - self.s.lookback]
         return matched, hit
 
     def drop(self, unit_key):
         if self.s.scope == "unit":
             self.store.pop(unit_key, None)
+            self.times.pop(unit_key, None)
 
     def new_session(self, unit_key):
         if self.s.expire_between_sessions:
             self.store.pop(self._key(unit_key), None)
+            self.times.pop(self._key(unit_key), None)
 
 
 # ---------------------------------------------------------------- prompt encoders
@@ -216,7 +232,9 @@ class ScenarioClient:
 
     model_name = "simulator-scenarios"
 
-    def __init__(self, cfg, tc, encoder, scenarios, primary="baseline"):
+    def __init__(self, cfg, tc, encoder, scenarios, primary="baseline", layout="single"):
+        if layout not in ("single", "chat"):
+            raise ValueError("layout must be 'single' or 'chat'")
         if primary not in {s.name for s in scenarios}:
             raise ValueError(f"primary scenario {primary!r} not in scenarios")
         sim_cfg = {**cfg, "sim": {**cfg["sim"], "latency_s": 0.0}}
@@ -226,12 +244,22 @@ class ScenarioClient:
         self.caches = {s.name: PrefixCache(s) for s in scenarios}
         self.primary = primary
         self.pending = None
+        self.layout = layout
+
+    def set_clock(self, hours):
+        """Time of the session about to be replayed, from the benchmark's timestamps."""
+        for c in self.caches.values():
+            c.now = hours
 
     def chat(self, messages, max_tokens, unit_key, kind):
         if self.pending is not None:
             raise RuntimeError("previous call record was not collected")
+        sent = messages
+        if self.layout == "chat":
+            sent = to_chat(messages, kind)       # what the provider would receive
+            messages = plain(messages)           # the original simulator still sees the original text
         leg = self.legacy.chat(messages, max_tokens, unit_key, kind)
-        ids, bounds = self.encoder.encode(messages)
+        ids, bounds = self.encoder.encode(sent)
         row = {"label": SIM_LABEL, "kind": kind, "prompt_tokens": int(len(ids)),
                "legacy_prompt_tokens": int(leg.hit + leg.miss), "legacy_hit": int(leg.hit),
                "out": int(leg.out)}

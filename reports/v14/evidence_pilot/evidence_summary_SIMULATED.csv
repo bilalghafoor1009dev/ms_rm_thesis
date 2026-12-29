@@ -1,0 +1,6 @@
+label,strategy,n_questions,all_sessions_visible_pct,n_with_turn_labels,context_tokens_mean,all_turns_found_pct,any_turn_found_pct,turn_recall_pct
+SIMULATED,bm25,8,75.0,8,2557.75,75.0,87.5,64.70588235294117
+SIMULATED,dense,8,75.0,8,2196.625,75.0,100.0,70.58823529411765
+SIMULATED,full_history,8,100.0,8,105043.0,100.0,100.0,100.0
+SIMULATED,hybrid,8,75.0,8,2206.375,75.0,100.0,76.47058823529412
+SIMULATED,rolling_window,8,0.0,8,7807.125,0.0,12.5,5.882352941176471

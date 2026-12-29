@@ -3,6 +3,7 @@ import json
 import random
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime
 
 
 @dataclass
@@ -54,7 +55,17 @@ def build_sessions(q):
     return sessions
 
 
+def hours_since_epoch(date):
+    """'2023/05/20 (Sat) 02:21' -> hours, for measuring the real gap between two sessions."""
+    return (datetime.strptime(f"{date[:10]} {date[-5:]}", "%Y/%m/%d %H:%M") - datetime(1970, 1, 1)).total_seconds() / 3600
+
+
+MARK_TURNS = False      # native chat layout only (see chatlayout.py): mark where every turn starts and ends
+
+
 def turn_line(t):
+    if MARK_TURNS:
+        return f"\x1e{'User' if t.role == 'user' else 'Assistant'}\x1f{t.content}\x1d"
     return f"{'User' if t.role == 'user' else 'Assistant'}: {t.content}"
 
 

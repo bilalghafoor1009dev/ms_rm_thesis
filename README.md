@@ -167,36 +167,46 @@ simulator output — only cost and cache figures are meaningful.
 
 ## Reproducing the paper's results (free)
 
-All results reported in the paper are in `reports/offline7/` and can be regenerated without any
-API key. After [getting the data](#getting-the-data) and
+All simulated results reported in the paper are in `reports/v14/` and can be regenerated without any
+API key. The measurements on free endpoints (`nvidia_validation/`, `accuracy_pilot_free/`) need free
+keys; their raw call logs are not in the repository. (`reports/offline7/` holds the results of earlier
+versions of the paper, with 1,000-token summaries.) After [getting the data](#getting-the-data) and
 `pip install -r requirements.txt -r requirements-dev.txt`:
 
 ```bash
-pytest                                                   # 100 unit tests
-python scripts/audit_inputs.py                           # sample, chronology and input audits
+pytest
+python scripts/audit_inputs.py --samples main pilot --report-dir reports/v14/audit
 python scripts/embed_turns.py --sample main              # once, for dense / hybrid (~2 h on a laptop CPU)
-python scripts/simulate_scenarios.py --sample main       # main design: cache scenarios
-python scripts/simulate_turn_level.py --sample main      # one call per user turn, warm and cold cache
-python scripts/cost_sensitivity.py --sample main         # price presets, ratio grid, break-even thresholds
-python scripts/provider_pricing.py --report-dir reports/offline7/providers --turnlevel \
-  reports/offline7/turnlevel_main                        # re-price for Anthropic, OpenAI, Google, DeepSeek
-python scripts/evidence_check.py --sample main           # is the answer still in the prompt? (no model)
-python scripts/simulate_scenarios.py --sample main --scenarios config/sim_scenarios_interval.yaml \
-  --out experiments/offline_main7_interval --report-dir reports/offline7/interval   # prefix units every 1,024 / 4,096 tokens
-python scripts/paired_tests.py                           # paired bootstrap ties + same-day chronology check
+python scripts/simulate_scenarios.py --sample main --out experiments/v14/main --report-dir reports/v14/main
+python scripts/cost_sensitivity.py --sample main --report-dir reports/v14/main
+# the same command with --scenarios config/sim_scenarios_{interval,block2112,lifetime}.yaml, and
+python scripts/simulate_scenarios.py --sample main --layout chat --scenarios config/sim_scenarios_layout.yaml \
+  --out experiments/v14/chat_layout --report-dir reports/v14/chat_layout
+python scripts/simulate_turn_level.py --sample main --out experiments/v14/turnlevel --report-dir reports/v14/turnlevel_main \
+  --session-level reports/v14/main/scenario_summary_SIMULATED.csv --session-calls experiments/v14/main/calls_SIMULATED.csv
+python scripts/lifetime_turn_level.py --session-calls experiments/v14/main/calls_SIMULATED.csv \
+  --turn-calls experiments/v14/turnlevel/calls_SIMULATED.csv --check-calls experiments/v14/lifetime/calls_SIMULATED.csv \
+  --report-dir reports/v14/lifetime
+python scripts/evidence_check.py --sample main --report-dir reports/v14/evidence
+python scripts/paired_tests.py --reports reports/v14
+python scripts/lifetime_alternatives.py   # other settings (top-k, windows) by cache lifetime
 ```
 
-| Folder in `reports/offline7/` | Contents |
+A change that affects only some strategies needs only those to be simulated again;
+`scripts/merge_strategies.py` then merges the call logs. The v14 summary strategies were rerun this way.
+
+| Folder in `reports/v14/` | Contents |
 | --- | --- |
 | `main/` | Main design: cost, cache-hit rate and break-even thresholds per strategy and cache scenario |
-| `turnlevel_main/` | One call per user turn, with a warm cache and with a cold cache at each session |
-| `sensitivity/` | Summary length 500 / 1,500 tokens, window 4,000 / 16,000 tokens |
+| `lifetime/` | Cache lifetimes from 5 minutes to 14 days on the benchmark's timestamps, both call patterns, and provider prices at their documented lifetimes |
+| `chat_layout/` | Main design with every past turn as its own chat message |
+| `interval/`, `block2112/` | Cache units every 1,024, 4,096 and 2,112 tokens instead of 64 |
+| `turnlevel_main/` | One call per user turn, with a warm cache and with an empty cache at each session |
+| `sensitivity/` | Summary length, window size, rewrite interval, number of retrieved turns |
+| `evidence/`, `evidence_topk_*/`, `evidence_pilot/` | Share of questions whose evidence turns are still in the answer-time prompt |
 | `variants/` | Cache-friendly layouts: window moved every 5 sessions, retrieved turns placed last |
-| `providers/` | Prices and cache-write premiums of four providers (`config/provider_prices.yaml`) |
-| `evidence/` | Share of questions whose evidence turns are still in the answer-time prompt |
-| `audit/` | Sample integrity, chronology and comparability checks |
-| `interval/` | Cache prefix units every 1,024 and 4,096 tokens instead of 64 |
-| `paired/` | Paired bootstrap comparisons of strategies, and the main results without the 15 questions that have later sessions on the question's day |
+| `audit/`, `paired/` | Input audits, paired bootstrap comparisons, same-day chronology check |
+| `nvidia_validation/`, `accuracy_pilot_free/` | Measured on free endpoints, 10 pilot questions |
 
 Every file whose numbers come from the simulator is labelled `SIMULATED`. The paper itself is
 built from these reports by `docs/paper/build.js` (see `docs/paper/README.md`); the paper text is

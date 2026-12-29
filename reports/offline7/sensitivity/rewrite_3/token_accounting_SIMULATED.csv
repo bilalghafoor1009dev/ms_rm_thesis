@@ -1,0 +1,4 @@
+label,strategy,kind,n_calls,exact_prompt_tokens,legacy_prompt_tokens,mean_diff_per_call,min_diff,max_diff,rel_diff_%,baseline_hit_tokens,legacy_hit_tokens,calls_with_hit_diff,max_abs_hit_diff
+SIMULATED,periodic_summary,answer,120,434239,434839,-5.0,-5,-5,-0.13798210372114736,389568.0,390080,8,64.0
+SIMULATED,periodic_summary,continuation,5736,30583639,30612319,-5.0,-5,-5,-0.09368777321313031,15814848.0,15836928,345,64.0
+SIMULATED,periodic_summary,summary,1867,14242485,14251820,-5.0,-5,-5,-0.06550040626390173,0.0,0,0,0.0

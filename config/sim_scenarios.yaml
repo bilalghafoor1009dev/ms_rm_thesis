@@ -11,7 +11,7 @@
 primary: baseline          # scenario whose hits are returned to run_unit
 
 defaults:
-  block_tokens: 64         # DeepSeek documents 64-token cache units
+  block_tokens: 64         # assumption: DeepSeek documents prefix units at fixed intervals but not the interval
   scope: unit              # one cache per unit: what the run nonce is meant to enforce
 
 scenarios:
